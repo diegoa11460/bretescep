@@ -1,0 +1,4 @@
+# Aquí se suben fotos: nunca ejecutar ni servir scripts
+<FilesMatch "\.(php\d*|phtml|phar)$">
+    Require all denied
+</FilesMatch>

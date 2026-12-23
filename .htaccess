@@ -1,0 +1,6 @@
+# Todo el tráfico se sirve desde public/. El resto del proyecto no es accesible.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^public/ - [L]
+RewriteRule ^admin$ %{REQUEST_URI}/ [R=302,L]
+RewriteRule ^(.*)$ public/$1 [L]

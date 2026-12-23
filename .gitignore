@@ -1,0 +1,12 @@
+# Claves y configuración propia de cada entorno
+/config/config.local.php
+/config/config.produccion.php
+
+# Registros
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Editor y sistema
+/.vscode/
+Thumbs.db
+.DS_Store
