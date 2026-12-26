@@ -1,6 +1,9 @@
         <div class="titulo"><h1>Datos del sitio</h1></div>
         <?php if ($error): ?><p class="aviso aviso-error" role="alert"><?= e($error) ?></p><?php endif; ?>
 
+        <?php $faltan = array_column(array_filter(Ajustes::campos(), fn($campo, $clave) => !empty($campo['falta']) && ajuste($clave) === '', ARRAY_FILTER_USE_BOTH), 'etiqueta'); ?>
+        <?php if ($faltan): ?><p class="aviso aviso-falta">Para vender en línea falta completar: <?= e(implode(', ', $faltan)) ?>.</p><?php endif; ?>
+
         <form method="POST" enctype="multipart/form-data" class="ajustes">
             <?= csrf_campo() ?>
             <?php foreach ($grupos as $grupo => $campos): ?>
@@ -21,7 +24,7 @@
                             <?php if ($campo['tipo'] === 'parrafo'): ?>
                                 <textarea name="<?= $clave ?>" maxlength="<?= $campo['max'] ?>" rows="<?= $campo['max'] > 1000 ? 9 : 3 ?>"><?= e($valores[$clave]) ?></textarea>
                             <?php else: ?>
-                                <input type="<?= $campo['tipo'] === 'telefono' ? 'tel' : 'text' ?>" name="<?= $clave ?>" maxlength="<?= $campo['max'] ?>" value="<?= e($valores[$clave]) ?>">
+                                <input type="<?= ['telefono' => 'tel', 'correo' => 'email'][$campo['tipo']] ?? 'text' ?>" name="<?= $clave ?>" maxlength="<?= $campo['max'] ?>" value="<?= e($valores[$clave]) ?>">
                             <?php endif; ?>
                             <?php if (isset($campo['ayuda'])): ?><small><?= e($campo['ayuda']) ?></small><?php endif; ?>
                         </label>
@@ -29,6 +32,8 @@
                 <?php endforeach; ?>
             </section>
             <?php endforeach; ?>
-            <p class="nota">Si dejás un texto vacío, vuelve el original.</p>
-            <button type="submit" class="boton">Guardar cambios</button>
+            <div class="guardar">
+                <button type="submit" class="boton">Guardar cambios</button>
+                <p class="nota">Si dejás un texto vacío, vuelve el original.</p>
+            </div>
         </form>

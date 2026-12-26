@@ -2,10 +2,10 @@
 require __DIR__ . '/../app/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirigir('index.php');
+    redirigir('contacto.php');
 }
 if (!csrf_valido()) {
-    redirigir('index.php?error=sesion#contacto');
+    redirigir('contacto.php?error=sesion');
 }
 
 // Sin saltos de línea: estos datos llegan al asunto del correo
@@ -18,10 +18,13 @@ $email    = campo('email');
 $mensaje  = mb_substr(strip_tags(campo('mensaje')), 0, 10000);
 
 if ($nombre === '' || $mensaje === '') {
-    redirigir('index.php?error=campos#contacto');
+    redirigir('contacto.php?error=campos');
+}
+if (campo('acepto') !== '1') {
+    redirigir('contacto.php?error=acepto');
 }
 if ($email !== '' && (strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
-    redirigir('index.php?error=email#contacto');
+    redirigir('contacto.php?error=email');
 }
 
 $servicios = [
@@ -40,4 +43,4 @@ $datos = compact('nombre', 'telefono', 'email', 'mensaje', 'servicio_texto');
 $guardada = Consultas::guardar($datos);
 $enviada  = Mailer::enviarConsulta($datos);
 
-redirigir($guardada || $enviada ? 'index.php?enviado=1#contacto' : 'index.php?error=envio#contacto');
+redirigir($guardada || $enviada ? 'contacto.php?enviado=1' : 'contacto.php?error=envio');

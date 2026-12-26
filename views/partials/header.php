@@ -1,4 +1,5 @@
 <?php
+$actual    = basename($_SERVER['SCRIPT_NAME']);
 $conectado = Auth::autenticado();
 $nombre    = $_SESSION['usuario_nombre'] ?? '';
 $email     = $_SESSION['usuario_email'] ?? '';
@@ -9,7 +10,7 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
     <nav class="container">
 
         <!-- Hamburguesa izquierda (solo mobile) -->
-        <button class="hamburger" id="hamburger" aria-label="Abrir menú">
+        <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
             <span></span><span></span><span></span>
         </button>
 
@@ -25,7 +26,7 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
         <ul class="nav-links" id="nav-links">
              <div class="drawer-header">
     <span class="drawer-titulo">BRETES — CEPOS</span>
-    <button class="drawer-cerrar" id="drawer-cerrar">
+    <button type="button" class="drawer-cerrar" id="drawer-cerrar" aria-label="Cerrar menú">
         <i class="fas fa-times"></i>
     </button>
             </div>
@@ -40,12 +41,11 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
                 </div>
             </li>
             <?php endif; ?>
-            <li><a href="<?= $inicio ?? '' ?>#inicio">Inicio</a></li>
-            <li><a href="<?= $inicio ?? '' ?>#nosotros">Nosotros</a></li>
-            <li><a href="<?= $inicio ?? '' ?>#servicios">Equipamientos</a></li>
-            <li><a href="<?= $inicio ?? '' ?>#galeria">Galería</a></li>
-            <li><a href="<?= $inicio ?? '' ?>#contacto" class="nav-cta">Contacto</a></li>
+            <?php foreach (menu() as $archivo => $texto): ?>
+            <li><a href="<?= $archivo ?>"<?= $archivo === 'contacto.php' ? ' class="nav-cta"' : '' ?><?= $archivo === $actual ? ' aria-current="page"' : '' ?>><?= $texto ?></a></li>
+            <?php endforeach; ?>
             <?php if ($conectado): ?>
+            <li class="drawer-logout"><a href="mis-pedidos.php"><i class="fas fa-clipboard-list"></i> Mis pedidos</a></li>
             <?php if (Auth::tienePanel()): ?>
             <li class="drawer-logout"><a href="admin/"><i class="fas fa-cog"></i> Administrar</a></li>
             <?php endif; ?>
@@ -68,6 +68,7 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
                         <span><?= e($email) ?></span>
                     </div>
                     <div class="user-dropdown-divider"></div>
+                    <a href="mis-pedidos.php" class="user-dropdown-item"><i class="fas fa-clipboard-list"></i> Mis pedidos</a>
                     <?php if (Auth::tienePanel()): ?>
                     <a href="admin/" class="user-dropdown-item admin-item"><i class="fas fa-cog"></i> Administrar</a>
                     <?php endif; ?>
@@ -79,7 +80,7 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
                 <i class="fas fa-user-circle"></i>
             </a>
             <?php endif; ?>
-            <a href="<?= $inicio ?? '' ?>#servicios" class="carrito-btn" title="Ver Equipamientos">
+            <a href="tienda.php" class="carrito-btn" title="Ver mi carrito" aria-label="Ver mi carrito">
                 <i class="fas fa-shopping-cart"></i>
                 <span class="carrito-badge">0</span>
             </a>

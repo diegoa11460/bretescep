@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/marca/logo-cebu.jpg">
 
-    <link rel="stylesheet" href="assets/css/login.css">
+    <link rel="stylesheet" href="<?= asset('css/login.css') ?>">
 </head>
 <body>
 
@@ -63,13 +63,25 @@
                             <div class="input-group pass-group">
                                 <label for="reg-pass"><i class="fas fa-lock"></i> Contraseña *</label>
                                 <div class="pass-input-wrapper">
-                                    <input type="password" id="reg-pass" name="password" placeholder="Mínimo 8 caracteres" minlength="8" required>
+                                    <input type="password" id="reg-pass" name="password" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" required>
                                     <button type="button" class="btn-toggle-pass" onclick="togglePass('reg-pass', this)">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
                             </div>
 
+                            <div class="input-group pass-group">
+                                <label for="reg-pass2"><i class="fas fa-lock"></i> Repetir contraseña *</label>
+                                <div class="pass-input-wrapper">
+                                    <input type="password" id="reg-pass2" name="password2" placeholder="Escribila otra vez" autocomplete="new-password" aria-describedby="reg-pass-aviso" required>
+                                    <button type="button" class="btn-toggle-pass" onclick="togglePass('reg-pass2', this)">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <p class="pass-aviso" id="reg-pass-aviso" role="status"></p>
+                            </div>
+
+                            <?= casilla_datos('crear y usar mi cuenta') ?>
                             <button type="submit" class="btn-submit">
                                 <i class="fas fa-user-plus"></i> REGISTRARSE
                             </button>
@@ -113,6 +125,7 @@
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
                             Google
                         </a>
+                        <p class="nota-privacidad">Si seguís con Google, aceptás que guardemos tu nombre y tu correo para tu cuenta. <a href="privacidad.php">Cómo los cuidamos</a></p>
 
                         <div class="switch-container">
                             <span>¿No tienes cuenta aún?</span>
@@ -136,6 +149,6 @@
         </div>
     </div>
 
-    <script src="assets/js/login.js"></script>
+    <script src="<?= asset('js/login.js') ?>"></script>
 </body>
 </html>

@@ -6,6 +6,10 @@
 /storage/logs/*
 !/storage/logs/.gitkeep
 
+# Copias temporales
+/storage/cache/*
+!/storage/cache/.gitkeep
+
 # Editor y sistema
 /.vscode/
 Thumbs.db

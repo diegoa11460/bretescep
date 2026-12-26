@@ -3,7 +3,7 @@
         <div class="container nosotros-grid">
             <div class="nosotros-text" data-animate="fade-right">
                 <span class="section-label">Quiénes Somos</span>
-                <h2><?= nl2br(e(ajuste('nosotros_titulo'))) ?></h2>
+                <h1><?= nl2br(e(ajuste('nosotros_titulo'))) ?></h1>
                 <?php foreach (preg_split('/\R\s*\R/', ajuste('nosotros_texto')) as $parrafo): ?>
                 <p><?= str_replace('BRETES Y CEPOS PARAGUAY', '<strong>BRETES Y CEPOS PARAGUAY</strong>', nl2br(e($parrafo))) ?></p>
                 <?php endforeach; ?>

@@ -22,6 +22,7 @@
                         <?php foreach (['nueva' => 'Marcar como nueva', 'respondida' => 'Marcar respondida', 'archivada' => 'Archivar'] as $clave => $texto): ?>
                             <?php if ($clave !== $estado): ?><button name="nuevo_estado" value="<?= $clave ?>" class="boton-suave"><?= $texto ?></button><?php endif; ?>
                         <?php endforeach; ?>
+                        <button name="accion" value="eliminar" class="boton-peligro" data-pregunta="<?= e('¿Eliminar la consulta de ' . $c['nombre'] . '? No se puede deshacer.') ?>" onclick="return confirm(this.dataset.pregunta)">Eliminar</button>
                     </form>
                 </footer>
             </article>

@@ -29,6 +29,7 @@ class Ajustes
             }
         }
         $pdo->commit();
+        Cache::vaciar();
         self::$valores = null;
     }
 
@@ -37,15 +38,16 @@ class Ajustes
         $campos  = self::campos();
         $valores = array_column(array_map(fn($clave, $campo) => [$clave, $campo['defecto']], array_keys($campos), $campos), 1, 0);
 
-        $pdo = Database::conectar();
-        if ($pdo !== null) {
+        $guardados = Cache::recordar('ajustes', function () {
+            $pdo = Database::conectar();
             try {
-                $guardados = $pdo->query('SELECT clave, valor FROM ajustes')->fetchAll(PDO::FETCH_KEY_PAIR);
-                $valores   = array_merge($valores, array_intersect_key($guardados, $valores));
+                return $pdo ? $pdo->query('SELECT clave, valor FROM ajustes')->fetchAll(PDO::FETCH_KEY_PAIR) : null;
             } catch (PDOException $e) {
                 error_log('Error al leer los datos del sitio: ' . $e->getMessage());
+                return null;
             }
-        }
+        });
+        $valores = array_merge($valores, array_intersect_key($guardados ?? [], $valores));
 
         // Si falta el archivo de una foto, se usa la original
         foreach ($campos as $clave => $campo) {

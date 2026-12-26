@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     usuario VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     rol ENUM('cliente', 'editor', 'admin') NOT NULL DEFAULT 'cliente',
+    cambiar_clave BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Tiene una contraseña temporal: debe elegir la suya al entrar',
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -44,6 +45,8 @@ CREATE TABLE IF NOT EXISTS productos (
     nombre VARCHAR(100) NOT NULL UNIQUE,
     titulo VARCHAR(100) NOT NULL,
     descripcion VARCHAR(500) NULL,
+    precio INT UNSIGNED NULL COMMENT 'En guaraníes. Con precio se vende en la tienda; sin precio se consulta por WhatsApp',
+    stock INT UNSIGNED NULL COMMENT 'Unidades para vender en la tienda. NULL: no se controla',
     imagen VARCHAR(255) NULL COMMENT 'Archivo en public/assets/img/productos/',
     orden INT NOT NULL DEFAULT 0,
     activo BOOLEAN NOT NULL DEFAULT TRUE,
@@ -63,6 +66,31 @@ CREATE TABLE IF NOT EXISTS consultas (
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_consultas_estado_fecha (estado, fecha),
     CONSTRAINT fk_consultas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Pedidos enviados desde el carrito de la tienda
+CREATE TABLE IF NOT EXISTS pedidos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NULL COMMENT 'Solo si la persona había iniciado sesión',
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(50) NOT NULL,
+    estado ENUM('pendiente', 'presupuestado', 'vendido', 'rechazado') NOT NULL DEFAULT 'pendiente',
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_pedidos_estado_fecha (estado, fecha),
+    CONSTRAINT fk_pedidos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- El nombre se copia para que el pedido no cambie si después se edita o borra el producto
+CREATE TABLE IF NOT EXISTS pedido_productos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id INT NOT NULL,
+    producto_id INT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    precio INT UNSIGNED NULL COMMENT 'Precio por unidad al momento del pedido',
+    cantidad INT UNSIGNED NOT NULL,
+    reservado INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Unidades descontadas del stock por este pedido',
+    CONSTRAINT fk_pedido_productos_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE CASCADE,
+    CONSTRAINT fk_pedido_productos_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fotos de obras

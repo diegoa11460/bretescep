@@ -2,7 +2,7 @@
         <div class="container">
             <div class="section-header section-header-light">
                 <span class="section-label-light">Nuestras Obras</span>
-                <h2>Galería de Trabajos</h2>
+                <h1>Galería de Trabajos</h1>
                 <p>Proyectos realizados en todo el Paraguay</p>
             </div>
             <div class="galeria-grid">
@@ -14,8 +14,7 @@
                 <?php endforeach; ?>
             </div>
             <div class="galeria-cta">
-                <a href="index.php#galeria" class="btn btn-main"><i class="fas fa-arrow-left"></i> Volver al inicio</a>
+                <a href="contacto.php" class="btn btn-main">Consultar por una obra</a>
             </div>
         </div>
     </section>
-

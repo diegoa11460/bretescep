@@ -6,7 +6,10 @@ $estados = ['nueva' => 'Nuevas', 'respondida' => 'Respondidas', 'archivada' => '
 $estado  = is_string($_GET['estado'] ?? null) && isset($estados[$_GET['estado']]) ? $_GET['estado'] : 'nueva';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!csrf_valido() || !isset($estados[campo('nuevo_estado')])) {
+    if (csrf_valido() && campo('accion') === 'eliminar') {
+        $pdo->prepare('DELETE FROM consultas WHERE id = ?')->execute([(int) campo('id')]);
+        avisar('Consulta eliminada.');
+    } elseif (!csrf_valido() || !isset($estados[campo('nuevo_estado')])) {
         avisar('No se pudo guardar el cambio. Intentá de nuevo.', 'error');
     } else {
         $pdo->prepare('UPDATE consultas SET estado = ? WHERE id = ?')->execute([campo('nuevo_estado'), (int) campo('id')]);

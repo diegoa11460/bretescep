@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#057C3E">
     <meta name="description" content="Bretes y Cepos Paraguay - Soluciones ganaderas de alta calidad. Corrales, básculas, tinglados, comederos y bebederos. Envíos a todo el país.">
     <meta name="keywords" content="bretes paraguay, cepos ganaderos, corrales, básculas, tinglados, ganadería paraguay">
     <meta property="og:title" content="Bretes y Cepos Paraguay">
@@ -11,7 +12,7 @@
     <title><?= e($titulo) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
     <link rel="icon" type="image/jpeg" href="assets/img/marca/logo-cebu.jpg">
     <link rel="shortcut icon" href="assets/img/marca/logo-cebu.jpg">
 </head>

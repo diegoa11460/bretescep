@@ -1,13 +1,25 @@
 <?php
 /**
  * Datos del sitio que se cambian desde el panel (sección "Datos del sitio"),
- * con su valor original. Tipos: texto, parrafo, telefono, imagen.
+ * con su valor original. Tipos: texto, parrafo, telefono, correo, imagen.
+ * 'falta' marca lo que la ley pide para vender en línea: el panel avisa mientras esté vacío.
  */
 
 return [
     'Contacto' => [
         'telefono'  => ['etiqueta' => 'Teléfono / WhatsApp', 'tipo' => 'telefono', 'max' => 30, 'defecto' => '+595 971 167 772', 'ayuda' => 'Con código de país. Se usa en todos los botones de WhatsApp.'],
         'ubicacion' => ['etiqueta' => 'Ubicación', 'tipo' => 'texto', 'max' => 150, 'defecto' => 'Quiindy - Paraguay — Envíos a todo el país'],
+    ],
+    'Empresa y condiciones de compra' => [
+        'empresa_razon'       => ['etiqueta' => 'Razón social', 'tipo' => 'texto', 'max' => 150, 'defecto' => '', 'falta' => true, 'ayuda' => 'El nombre legal de la empresa. Aparece en Condiciones de compra.'],
+        'empresa_propietario' => ['etiqueta' => 'Nombre del propietario', 'tipo' => 'texto', 'max' => 150, 'defecto' => '', 'falta' => true],
+        'empresa_ruc'         => ['etiqueta' => 'RUC (opcional)', 'tipo' => 'texto', 'max' => 30, 'defecto' => ''],
+        'empresa_domicilio'   => ['etiqueta' => 'Domicilio', 'tipo' => 'texto', 'max' => 200, 'defecto' => '', 'falta' => true, 'ayuda' => 'Calle, número y ciudad.'],
+        'empresa_correo'      => ['etiqueta' => 'Correo de la empresa', 'tipo' => 'correo', 'max' => 100, 'defecto' => '', 'falta' => true],
+        'compra_pago'         => ['etiqueta' => 'Formas de pago', 'tipo' => 'parrafo', 'max' => 500, 'defecto' => 'Se coordina por WhatsApp antes de confirmar la compra. El sitio no pide datos de tarjetas.'],
+        'compra_impuestos'    => ['etiqueta' => 'Impuestos', 'tipo' => 'texto', 'max' => 150, 'defecto' => '', 'falta' => true, 'ayuda' => 'Ej: Los precios incluyen IVA.'],
+        'compra_entrega'      => ['etiqueta' => 'Plazo y costo de entrega', 'tipo' => 'parrafo', 'max' => 500, 'defecto' => 'El plazo y el costo del envío dependen del producto y de tu ciudad. Te los pasamos por WhatsApp antes de confirmar la compra.'],
+        'compra_garantia'     => ['etiqueta' => 'Garantía', 'tipo' => 'parrafo', 'max' => 500, 'defecto' => '', 'falta' => true, 'ayuda' => 'Cuánto dura y qué cubre.'],
     ],
     'Portada' => [
         'portada_titulo'    => ['etiqueta' => 'Título', 'tipo' => 'texto', 'max' => 60, 'defecto' => 'BRETES Y CEPOS'],

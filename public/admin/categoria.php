@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Primero eliminá o pasá a otra categoría sus productos.';
         } else {
             $pdo->prepare('DELETE FROM categorias WHERE id = ?')->execute([$id]);
+            Cache::vaciar();
             avisar('Categoría eliminada.');
             redirigir('categorias.php');
         }
@@ -75,6 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->prepare('INSERT INTO categorias (nombre, etiqueta, icono, descripcion, consulta, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)')
                     ->execute($valores);
             }
+            Cache::vaciar();
             avisar($id ? 'Cambios guardados.' : 'Categoría agregada. Aparecerá en el sitio cuando tenga productos.');
             redirigir('categorias.php');
         }

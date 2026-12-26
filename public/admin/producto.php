@@ -4,7 +4,7 @@ require __DIR__ . '/../../app/bootstrap.php';
 $pdo = Auth::exigirPanel();
 
 $id       = (int) ($_GET['id'] ?? 0);
-$producto = ['categoria_id' => 0, 'nombre' => '', 'titulo' => '', 'descripcion' => '', 'imagen' => null, 'orden' => '', 'activo' => 1];
+$producto = ['categoria_id' => 0, 'nombre' => '', 'titulo' => '', 'descripcion' => '', 'precio' => null, 'stock' => null, 'imagen' => null, 'orden' => '', 'activo' => 1];
 if ($id) {
     $stmt = $pdo->prepare('SELECT * FROM productos WHERE id = ?');
     $stmt->execute([$id]);
@@ -14,6 +14,9 @@ if ($id) {
         redirigir('index.php');
     }
 }
+// Sección del panel desde donde se abrió: la tienda exige precio al agregar
+$tienda     = $id ? $producto['precio'] !== null : isset($_GET['tienda']);
+$lista      = $tienda ? 'tienda.php' : 'index.php';
 $categorias = $pdo->query('SELECT id, nombre FROM categorias ORDER BY orden, id')->fetchAll();
 $error      = '';
 
@@ -23,13 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $_POST === [] ? 'La foto es demasiado pesada.' : 'El formulario venció. Revisá los datos y guardá de nuevo.';
     } elseif (campo('accion') === 'eliminar' && $id) {
         $pdo->prepare('DELETE FROM productos WHERE id = ?')->execute([$id]);
+        Cache::vaciar();
         avisar('Producto eliminado.');
-        redirigir('index.php');
+        redirigir($lista);
     } else {
         $producto['categoria_id'] = (int) campo('categoria_id');
         $producto['nombre']       = campo('nombre');
         $producto['titulo']       = campo('titulo');
         $producto['descripcion']  = campo('descripcion');
+        $producto['precio']       = campo('precio');
+        $producto['stock']        = campo('stock');
         $producto['orden']        = campo('orden');
         $producto['activo']       = isset($_POST['activo']) ? 1 : 0;
 
@@ -40,6 +46,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (mb_strlen($producto['nombre']) > 100 || mb_strlen($producto['titulo']) > 100 || mb_strlen($producto['descripcion']) > 500) {
                 throw new InvalidArgumentException('Algún texto es demasiado largo.');
             }
+            // Se acepta como la gente lo escribe: 1500000, 1.500.000 o Gs. 1.500.000
+            $precio = preg_replace('/^gs\.?\s*/i', '', $producto['precio']);
+            if ($precio !== '' && !preg_match('/^([1-9]\d{0,8}|[1-9]\d{0,2}(\.\d{3}){1,2})$/', $precio)) {
+                throw new InvalidArgumentException('El precio tiene que ser un monto en guaraníes, sin decimales. Dejalo vacío si no se vende en la tienda.');
+            }
+            if ($precio === '' && $tienda && !$id) {
+                throw new InvalidArgumentException('Poné el precio para venderlo en la tienda.');
+            }
+            $producto['precio'] = $precio === '' ? null : (int) str_replace('.', '', $precio);
+            if ($producto['stock'] !== '' && !preg_match('/^\d{1,6}$/', $producto['stock'])) {
+                throw new InvalidArgumentException('La cantidad disponible tiene que ser un número, por ejemplo 5.');
+            }
+            // Si no la cambiaste, no se toca: pudo haber una venta mientras editabas
+            $cambia_stock = $producto['stock'] !== campo('stock_anterior');
+            $producto['stock'] = $producto['stock'] === '' ? null : (int) $producto['stock'];
             if (!in_array($producto['categoria_id'], array_map('intval', array_column($categorias, 'id')), true)) {
                 throw new InvalidArgumentException('Elegí una categoría.');
             }
@@ -59,24 +80,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $valores = [
-                $producto['categoria_id'], $producto['nombre'], $producto['titulo'], $producto['descripcion'] ?: null,
+                $producto['categoria_id'], $producto['nombre'], $producto['titulo'], $producto['descripcion'] ?: null, $producto['precio'],
                 $producto['imagen'], $producto['orden'], $producto['activo'],
             ];
             if ($id) {
-                $pdo->prepare('UPDATE productos SET categoria_id = ?, nombre = ?, titulo = ?, descripcion = ?, imagen = ?, orden = ?, activo = ? WHERE id = ?')
+                $pdo->prepare('UPDATE productos SET categoria_id = ?, nombre = ?, titulo = ?, descripcion = ?, precio = ?, imagen = ?, orden = ?, activo = ? WHERE id = ?')
                     ->execute([...$valores, $id]);
+                if ($cambia_stock) {
+                    $pdo->prepare('UPDATE productos SET stock = ? WHERE id = ?')->execute([$producto['stock'], $id]);
+                }
             } else {
-                $pdo->prepare('INSERT INTO productos (categoria_id, nombre, titulo, descripcion, imagen, orden, activo) VALUES (?, ?, ?, ?, ?, ?, ?)')
-                    ->execute($valores);
+                $pdo->prepare('INSERT INTO productos (categoria_id, nombre, titulo, descripcion, precio, imagen, orden, activo, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                    ->execute([...$valores, $producto['stock']]);
             }
-            avisar($id ? 'Cambios guardados.' : 'Producto agregado.');
-            redirigir('index.php');
+            Cache::vaciar();
+            $en_tienda = $producto['precio'] !== null;
+            if ($id && $en_tienda !== $tienda) {
+                avisar($en_tienda ? 'Cambios guardados. El producto pasó a la Tienda.' : 'Cambios guardados. El producto pasó a Equipamientos.');
+            } else {
+                avisar($id ? 'Cambios guardados.' : 'Producto agregado.');
+            }
+            redirigir($en_tienda ? 'tienda.php' : 'index.php');
         } catch (InvalidArgumentException $e) {
             $error = $e->getMessage();
         }
     }
 }
 
-vista('admin/inicio', ['titulo' => $id ? 'Editar producto' : 'Agregar producto', 'seccion' => 'productos']);
-vista('admin/producto', compact('id', 'producto', 'categorias', 'error'));
+$titulo = $id ? 'Editar producto' : ($tienda ? 'Agregar a la tienda' : 'Agregar equipamiento');
+vista('admin/inicio', ['titulo' => $titulo, 'seccion' => $tienda ? 'tienda' : 'productos']);
+vista('admin/producto', compact('id', 'producto', 'categorias', 'error', 'titulo', 'tienda', 'lista'));
 vista('admin/fin');

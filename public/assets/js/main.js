@@ -9,13 +9,16 @@ document.addEventListener('DOMContentLoaded', function () {
         hamburger.classList.add('active');
         navLinks.classList.add('open');
         navOverlay.classList.add('open');
+        hamburger.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
+        document.getElementById('drawer-cerrar').focus();
     }
 
     function closeMenu() {
         hamburger.classList.remove('active');
         navLinks.classList.remove('open');
         navOverlay.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
     }
 
@@ -33,6 +36,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (drawerCerrar) {
             drawerCerrar.addEventListener('click', closeMenu);
         }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+                closeMenu();
+                hamburger.focus();
+            }
+        });
     }
 
     // ---- Header sombra al scroll ----
@@ -42,20 +51,6 @@ document.addEventListener('DOMContentLoaded', function () {
             header.classList.toggle('scrolled', window.scrollY > 60);
         });
     }
-
-    // ---- Link activo según sección ----
-    const sections = document.querySelectorAll('section[id]');
-    const navItems = document.querySelectorAll('.nav-links li a');
-    window.addEventListener('scroll', function () {
-        let current = '';
-        sections.forEach(function (s) {
-            if (window.scrollY >= s.offsetTop - 100) current = s.getAttribute('id');
-        });
-        navItems.forEach(function (link) {
-            link.style.color = '';
-            if (link.getAttribute('href') === '#' + current) link.style.color = 'var(--amarillo)';
-        });
-    });
 
     // ---- Validación formulario ----
     const form = document.getElementById('contact-form');
@@ -99,7 +94,9 @@ document.addEventListener('DOMContentLoaded', function () {
             track.style.transform = 'translateX(-' + (i * 100) + '%)';
             dots.forEach(function (d, idx) { d.classList.toggle('active', idx === i); });
         }
-        setInterval(function () { goToSlide((currentSlide + 1) % dots.length); }, 3000);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setInterval(function () { goToSlide((currentSlide + 1) % dots.length); }, 5000);
+        }
         dots.forEach(function (d, i) { d.addEventListener('click', function () { goToSlide(i); }); });
     }
 
@@ -122,6 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 userMenuBtn.classList.remove('active');
                 userMenuBtn.setAttribute('aria-expanded', 'false');
             }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && userDropdown.classList.contains('open')) userMenuBtn.click();
         });
     }
     

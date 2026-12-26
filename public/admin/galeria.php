@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         avisar('Cambios guardados.');
     }
+    Cache::vaciar();
     redirigir('galeria.php');
 }
 

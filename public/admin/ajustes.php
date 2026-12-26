@@ -42,6 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 || $campo['tipo'] === 'telefono' && $valor !== '' && !in_array(strlen(preg_replace('/\D/', '', $valor)), range(10, 15), true)) {
                 throw new InvalidArgumentException('Escribí el teléfono con código de país, por ejemplo +595 971 167 772.');
             }
+            if ($campo['tipo'] === 'correo' && $valor !== '' && !filter_var($valor, FILTER_VALIDATE_EMAIL)) {
+                throw new InvalidArgumentException('El correo de la empresa no es válido.');
+            }
             // Vacío o igual al original: no hace falta guardarlo
             $cambios[$clave] = $valor === '' || $valor === $campo['defecto'] ? null : $valor;
         }

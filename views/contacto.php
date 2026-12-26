@@ -1,9 +1,25 @@
     <!-- ===================== CONTACTO ===================== -->
     <section id="contacto" class="section-contacto">
+        <div class="container contacto-aviso">
+            <?php if (isset($_GET['enviado']) && $_GET['enviado'] == '1'): ?>
+                <div class="form-success">
+                    <i class="fas fa-check-circle"></i> ¡Mensaje enviado! Te contactaremos pronto.
+                </div>
+            <?php elseif (is_string($_GET["error"] ?? null)): ?>
+                <div class="form-error">
+                    <i class="fas fa-exclamation-circle"></i> <?= e([
+                        "campos" => "Completá tu nombre y el mensaje.",
+                        "email"  => "El correo electrónico no es válido.",
+                        "acepto" => "Para responderte necesitamos que aceptes que guardemos tus datos.",
+                        "sesion" => "El formulario venció. Por favor, envialo de nuevo.",
+                    ][$_GET["error"]] ?? "Error al enviar. Por favor, contactanos por WhatsApp.") ?>
+                </div>
+            <?php endif; ?>
+        </div>
         <div class="container contacto-grid">
             <div class="contacto-info" data-animate="fade-right">
                 <span class="section-label">Contacto</span>
-                <h2>Hablemos de<br>tu proyecto</h2>
+                <h1>Hablemos de<br>tu proyecto</h1>
                 <p>Comunicate con nosotros y te asesoramos sin cargo. Respondemos rápido.</p>
 
                 <div class="contact-items">
@@ -79,23 +95,10 @@
                             placeholder="Contanos sobre tu proyecto, cantidad de animales, ubicación, etc." required></textarea>
                     </div>
 
+                    <?= casilla_datos('responder mi consulta') ?>
                     <button type="submit" class="btn btn-main btn-full">
                         <i class="fas fa-paper-plane"></i> Enviar Consulta
                     </button>
-
-                    <?php if (isset($_GET['enviado']) && $_GET['enviado'] == '1'): ?>
-                        <div class="form-success">
-                            <i class="fas fa-check-circle"></i> ¡Mensaje enviado! Te contactaremos pronto.
-                        </div>
-                    <?php elseif (is_string($_GET["error"] ?? null)): ?>
-                        <div class="form-error">
-                            <i class="fas fa-exclamation-circle"></i> <?= e([
-                                "campos" => "Completá tu nombre y el mensaje.",
-                                "email"  => "El correo electrónico no es válido.",
-                                "sesion" => "El formulario venció. Por favor, envialo de nuevo.",
-                            ][$_GET["error"]] ?? "Error al enviar. Por favor, contactanos por WhatsApp.") ?>
-                        </div>
-                    <?php endif; ?>
                 </form>
             </div>
         </div>

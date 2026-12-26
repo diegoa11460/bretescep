@@ -34,7 +34,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$ok) {
         redirigir('login.php?error=credenciales');
     }
-    redirigir(Auth::tienePanel() ? 'admin/' : 'index.php');
+    $volver = $_SESSION['volver'] ?? (Auth::tienePanel() ? 'admin/' : 'index.php');
+    unset($_SESSION['volver']);
+    redirigir($volver);
 }
 
 $errores = [
@@ -43,6 +45,8 @@ $errores = [
     'existe'         => 'El nombre de usuario o correo electrónico ya se encuentra registrado.',
     'email_invalido' => 'El formato de correo electrónico ingresado no es válido.',
     'pass_corta'     => 'La contraseña debe tener un mínimo de 8 caracteres.',
+    'pass_distinta'  => 'Las contraseñas no coinciden. Escribí la misma en los dos campos.',
+    'acepto'         => 'Para crear la cuenta tenés que aceptar que guardemos tus datos.',
     'intentos'       => 'Demasiados intentos fallidos. Esperá 15 minutos y probá de nuevo.',
     'google'         => 'No se pudo autenticar con Google. Por favor, intentá nuevamente.',
     'sesion'         => 'El formulario venció. Por favor, intentá de nuevo.',
