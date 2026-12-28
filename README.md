@@ -4,6 +4,8 @@ Sitio web en PHP y MySQL: muestra de equipamientos con consulta por WhatsApp, ti
 
 ## Instalar en XAMPP
 
+Paso a paso, para quien nunca lo hizo: [INSTALAR.md](INSTALAR.md). En resumen:
+
 1. Colocá el proyecto en `C:\xampp\htdocs\bretescep`.
 2. Copiá `config/config.example.php` como `config/config.local.php` y completá la clave de MySQL.
 3. Importá `database/schema.sql` desde phpMyAdmin.
