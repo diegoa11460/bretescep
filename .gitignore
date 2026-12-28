@@ -6,6 +6,10 @@
 /storage/logs/*
 !/storage/logs/.gitkeep
 
+# Comprobantes de pago que suben los clientes
+/storage/pagos/*
+!/storage/pagos/.gitkeep
+
 # Copias temporales
 /storage/cache/*
 !/storage/cache/.gitkeep

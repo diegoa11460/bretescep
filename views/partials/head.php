@@ -13,11 +13,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/notificar.css') ?>">
+    <?php foreach ($css ?? [] as $archivo): ?>
+    <link rel="stylesheet" href="<?= asset('css/' . $archivo) ?>">
+    <?php endforeach; ?>
     <link rel="icon" type="image/jpeg" href="assets/img/marca/logo-cebu.jpg">
     <link rel="shortcut icon" href="assets/img/marca/logo-cebu.jpg">
+    <?php foreach ($js ?? [] as $archivo): ?>
+    <script src="<?= asset('js/' . $archivo) ?>"></script>
+    <?php endforeach; ?>
 </head>
 
 <body>
+
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
 
     <!-- Botón flotante WhatsApp -->
     <a href="https://wa.me/<?= whatsapp() ?>?text=Hola,%20me%20interesa%20recibir%20información%20sobre%20sus%20equipos." 

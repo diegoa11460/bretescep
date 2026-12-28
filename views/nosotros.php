@@ -43,7 +43,7 @@
                     <div class="mvc-icon">
                         <i class="fas fa-rocket"></i>
                     </div>
-                    <h3>Nuestra Misión</h3>
+                    <h2>Nuestra Misión</h2>
                     <p><?= nl2br(e(ajuste('mision'))) ?></p>
                 </div>
 
@@ -51,7 +51,7 @@
                     <div class="mvc-icon">
                         <i class="fas fa-eye"></i>
                     </div>
-                    <h3>Nuestra Visión</h3>
+                    <h2>Nuestra Visión</h2>
                     <p><?= nl2br(e(ajuste('vision'))) ?></p>
                 </div>
 
@@ -59,7 +59,7 @@
                     <div class="mvc-icon">
                         <i class="fas fa-gem"></i>
                     </div>
-                    <h3>Nuestra Cultura</h3>
+                    <h2>Nuestra Cultura</h2>
                     <ul>
                         <li>Respeto por el medio ambiente</li>
                         <li>Eficiencia y honestidad</li>

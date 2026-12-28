@@ -3,7 +3,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // ================================================================
     // ===== CARRITO DE LA TIENDA
     // ================================================================
-    // Se guarda en el navegador para que no se pierda al cambiar de página
+    // Se guarda en el navegador para que no se pierda al cambiar de página. Ya confirmado el pedido, se vacía
+    if (document.querySelector('[data-vaciar-carrito]')) {
+        try { localStorage.removeItem('carrito'); } catch (e) { /* sin almacenamiento */ }
+    }
     let carrito = leerCarrito();
 
     function leerCarrito() {
@@ -84,6 +87,38 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
 
+        // Página de un producto: cuántas unidades quiere. En las tarjetas de la Tienda es siempre una
+        const elegir = document.querySelector('.producto-cantidad');
+        const campoCantidad = elegir && elegir.querySelector('input');
+
+        function cantidadElegida() {
+            return campoCantidad ? Number(campoCantidad.value) : 1;
+        }
+
+        if (elegir) {
+            const botones = elegir.querySelectorAll('button');
+            const ajustar = function (cantidad) {
+                const tope = Number(campoCantidad.max);
+                campoCantidad.value = Math.min(Math.max(Math.round(cantidad) || 1, 1), tope);
+                botones[0].disabled = cantidadElegida() <= 1;
+                botones[1].disabled = cantidadElegida() >= tope;
+            };
+            botones[0].addEventListener('click', function () { ajustar(cantidadElegida() - 1); });
+            botones[1].addEventListener('click', function () { ajustar(cantidadElegida() + 1); });
+            campoCantidad.addEventListener('change', function () { ajustar(cantidadElegida()); });
+            ajustar(1);
+
+            // "Comprar ahora" deja en el carrito justo la cantidad elegida, aunque se toque más de una vez
+            const comprar = document.querySelector('.btn-comprar');
+            comprar.addEventListener('click', function () {
+                const existente = carrito.find(function (i) { return i.nombre === comprar.dataset.producto; });
+                if (existente) existente.cantidad = cantidadElegida();
+                else carrito.push({ nombre: comprar.dataset.producto, categoria: comprar.dataset.categoria, cantidad: cantidadElegida() });
+                renderCarrito();
+                abrirCarrito();
+            });
+        }
+
         // Los precios vienen de la base en cada página, no de lo guardado en el navegador
         const precios = JSON.parse(carritoPanel.dataset.precios);
         const stock = JSON.parse(carritoPanel.dataset.stock);
@@ -105,25 +140,29 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         function agregarProducto(nombre, categoria, btn) {
+            btn.dataset.texto = btn.dataset.texto || btn.innerHTML;
             const existente = carrito.find(function (i) { return i.nombre === nombre; });
             if (existente && existente.cantidad >= maximo(nombre)) {
+                notificar({ titulo: 'No hay más unidades', texto: 'Ya tenés en el carrito todas las de ' + nombre + '.', icono: 'fa-exclamation', boton: 'Ver carrito', alTocar: abrirCarrito });
                 btn.textContent = 'No hay más';
-                setTimeout(function () { btn.innerHTML = '<i class="fas fa-cart-plus"></i> Agregar'; }, 1400);
+                setTimeout(function () { btn.innerHTML = btn.dataset.texto; }, 1400);
                 return;
             }
             if (existente) {
-                existente.cantidad++;
+                existente.cantidad = Math.min(existente.cantidad + cantidadElegida(), maximo(nombre));
             } else {
-                carrito.push({ nombre: nombre, categoria: categoria, cantidad: 1 });
+                carrito.push({ nombre: nombre, categoria: categoria, cantidad: cantidadElegida() });
             }
             btn.classList.add('agregado');
             btn.innerHTML = '<i class="fas fa-check"></i> Agregado!';
             setTimeout(function () {
                 btn.classList.remove('agregado');
-                btn.innerHTML = '<i class="fas fa-cart-plus"></i> Agregar';
+                btn.innerHTML = btn.dataset.texto;
             }, 1400);
             renderCarrito();
             animarBadge();
+            const cuantos = carrito.find(function (i) { return i.nombre === nombre; }).cantidad;
+            notificar({ titulo: 'Agregado al carrito', texto: nombre + (cuantos > 1 ? ' · ' + cuantos + ' unidades' : ''), boton: 'Ver carrito', alTocar: abrirCarrito });
         }
 
         function renderCarrito() {
@@ -148,6 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const lleno = item.cantidad >= maximo(item.nombre);
                 const div = document.createElement('div');
                 div.className = 'carrito-item';
+                div.dataset.indice = index;
                 div.innerHTML =
                     '<div class="carrito-item-icon"><i class="fas fa-box"></i></div>' +
                     '<div class="carrito-item-info">' +
@@ -155,28 +195,22 @@ document.addEventListener('DOMContentLoaded', function () {
                         '<span>' + guaranies(precioDe(item) * item.cantidad) + (lleno ? ' · No hay más' : '') + '</span>' +
                     '</div>' +
                     '<div class="carrito-item-qty">' +
-                        '<button onclick="window._cMenos(' + index + ')" aria-label="Quitar uno">−</button>' +
+                        '<button type="button" data-accion="menos" aria-label="Quitar uno">−</button>' +
                         '<span>' + item.cantidad + '</span>' +
-                        '<button onclick="window._cMas(' + index + ')" aria-label="Agregar uno"' + (lleno ? ' disabled' : '') + '>+</button>' +
+                        '<button type="button" data-accion="mas" aria-label="Agregar uno"' + (lleno ? ' disabled' : '') + '>+</button>' +
                     '</div>' +
-                    '<button class="carrito-item-eliminar" onclick="window._cEliminar(' + index + ')" aria-label="Eliminar producto">' +
+                    '<button type="button" class="carrito-item-eliminar" data-accion="eliminar" aria-label="Eliminar producto">' +
                         '<i class="fas fa-trash"></i>' +
                     '</button>';
                 carritoItemsEl.appendChild(div);
             });
 
-            carritoProductos.value = JSON.stringify(carrito);
+            // Sin sesión iniciada no hay formulario: en su lugar está el botón para entrar
+            if (carritoProductos) carritoProductos.value = JSON.stringify(carrito);
 
             const monto = carrito.reduce(function (s, i) { return s + precioDe(i) * i.cantidad; }, 0);
             totalEl.querySelector('strong').textContent = guaranies(monto);
         }
-
-        // WhatsApp se abre en otra pestaña: acá queda el comprobante
-        document.querySelector('.carrito-form').addEventListener('submit', function () {
-            document.getElementById('carrito-comprobante').hidden = false;
-            // Lo comprado no vuelve a aparecer en el carrito al abrir otra página
-            try { localStorage.removeItem('carrito'); } catch (e) { /* sin almacenamiento */ }
-        });
 
         // La lista se dibuja de nuevo: el foco vuelve al mismo botón para seguir con el teclado
         function enfocar(i, boton) {
@@ -184,22 +218,28 @@ document.addEventListener('DOMContentLoaded', function () {
             (fila ? fila.querySelectorAll('button')[boton] : carritoCerrar).focus();
         }
 
-        window._cMas = function (i) {
-            carrito[i].cantidad++;
-            renderCarrito();
-            enfocar(i, carrito[i].cantidad >= maximo(carrito[i].nombre) ? 0 : 1);
+        const acciones = {
+            mas: function (i) {
+                carrito[i].cantidad++;
+                renderCarrito();
+                enfocar(i, carrito[i].cantidad >= maximo(carrito[i].nombre) ? 0 : 1);
+            },
+            menos: function (i) {
+                carrito[i].cantidad--;
+                if (carrito[i].cantidad <= 0) carrito.splice(i, 1);
+                renderCarrito();
+                enfocar(i, 0);
+            },
+            eliminar: function (i) {
+                carrito.splice(i, 1);
+                renderCarrito();
+                enfocar(i, 2);
+            }
         };
-        window._cMenos = function (i) {
-            carrito[i].cantidad--;
-            if (carrito[i].cantidad <= 0) carrito.splice(i, 1);
-            renderCarrito();
-            enfocar(i, 0);
-        };
-        window._cEliminar = function (i) {
-            carrito.splice(i, 1);
-            renderCarrito();
-            enfocar(i, 2);
-        };
+        carritoItemsEl.addEventListener('click', function (e) {
+            const boton = e.target.closest('[data-accion]');
+            if (boton) acciones[boton.dataset.accion](Number(boton.closest('.carrito-item').dataset.indice));
+        });
 
         if (carritoLimpiar) {
             carritoLimpiar.addEventListener('click', function () {
@@ -229,6 +269,12 @@ document.addEventListener('DOMContentLoaded', function () {
             carritoBadge.classList.add('pop');
         }
 
+        // La sesión venció al comprar: el pedido vuelve a como estaba
+        if (carritoPanel.dataset.recuperar) {
+            carrito = JSON.parse(carritoPanel.dataset.recuperar);
+            guardarCarrito();
+        }
+
         // Saca lo que ya no está en la tienda. Si no hay ningún precio (la base no responde) no se toca lo guardado
         if (precios) {
             const avisos = [];
@@ -248,6 +294,12 @@ document.addEventListener('DOMContentLoaded', function () {
             avisoEl.textContent = avisos.join(' ');
             avisoEl.hidden = avisos.length === 0;
             renderCarrito();
+        }
+
+        // Vuelve de iniciar sesión para comprar
+        if (location.hash === '#mi-pedido') {
+            history.replaceState(null, '', location.pathname + location.search);
+            if (carrito.length) abrirCarrito();
         }
 
     }

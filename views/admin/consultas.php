@@ -1,28 +1,46 @@
-        <div class="titulo"><h1>Consultas</h1></div>
+<?php
+$pasos  = ['nueva' => ['respondida'], 'respondida' => ['archivada'], 'archivada' => ['nueva']][$estado];
+$textos = ['nueva' => 'Marcar como nueva', 'respondida' => 'Marcar respondida', 'archivada' => 'Archivar'];
+?>
+        <div class="titulo">
+            <div>
+                <h1>Consultas</h1>
+                <p>Lo que la gente escribe en el formulario de Contacto.</p>
+            </div>
+        </div>
         <nav class="filtros" aria-label="Estado de las consultas">
             <?php foreach ($estados as $clave => $nombre): ?>
-                <a href="consultas.php?estado=<?= $clave ?>"<?= $clave === $estado ? ' class="activa" aria-current="page"' : '' ?>><?= $nombre ?> (<?= (int) ($cantidades[$clave] ?? 0) ?>)</a>
+                <a href="consultas.php?estado=<?= $clave ?>"<?= $clave === $estado ? ' aria-current="page"' : '' ?>><?= $nombre ?> <span><?= (int) ($cantidades[$clave] ?? 0) ?></span></a>
             <?php endforeach; ?>
         </nav>
         <?php if (!$consultas): ?><p class="vacio">No hay consultas en esta lista.</p><?php endif; ?>
         <?php foreach ($consultas as $c): ?>
-            <article class="consulta">
+            <article class="panel mensaje">
                 <header>
-                    <strong><?= e($c['nombre']) ?></strong>
-                    <span><?= e($c['servicio']) ?></span>
-                    <time><?= e(date('d/m/Y H:i', strtotime($c['fecha']))) ?></time>
+                    <div>
+                        <h2><?= e($c['nombre']) ?></h2>
+                        <p><?= $c['servicio'] ? e($c['servicio']) . ' · ' : '' ?><time datetime="<?= e($c['fecha']) ?>" title="<?= e(date('d/m/Y H:i', strtotime($c['fecha']))) ?>"><?= hace($c['fecha'], $c['minutos']) ?></time></p>
+                    </div>
                 </header>
-                <p><?= nl2br(e($c['mensaje'])) ?></p>
+                <p class="texto"><?= nl2br(e($c['mensaje'])) ?></p>
                 <footer>
-                    <?php if ($c['telefono']): ?><a class="enlace" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $c['telefono'])) ?>"><i class="fas fa-phone"></i> <?= e($c['telefono']) ?></a><?php endif; ?>
+                    <?php if ($c['telefono']): ?><a class="boton" href="https://wa.me/<?= e(telefono_whatsapp($c['telefono'])) ?>?text=<?= rawurlencode("Hola {$c['nombre']}, te escribo por tu consulta. ") ?>" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Escribir al <?= e($c['telefono']) ?></a><?php endif; ?>
                     <?php if ($c['email']): ?><a class="enlace" href="mailto:<?= e($c['email']) ?>"><i class="fas fa-envelope"></i> <?= e($c['email']) ?></a><?php endif; ?>
                     <form method="POST">
                         <?= csrf_campo() ?>
                         <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                        <?php foreach (['nueva' => 'Marcar como nueva', 'respondida' => 'Marcar respondida', 'archivada' => 'Archivar'] as $clave => $texto): ?>
-                            <?php if ($clave !== $estado): ?><button name="nuevo_estado" value="<?= $clave ?>" class="boton-suave"><?= $texto ?></button><?php endif; ?>
+                        <?php foreach ($pasos as $clave): ?>
+                            <button name="nuevo_estado" value="<?= $clave ?>" class="boton-suave"><i class="fas <?= ['nueva' => 'fa-undo', 'respondida' => 'fa-check', 'archivada' => 'fa-archive'][$clave] ?>"></i> <?= $textos[$clave] ?></button>
                         <?php endforeach; ?>
-                        <button name="accion" value="eliminar" class="boton-peligro" data-pregunta="<?= e('¿Eliminar la consulta de ' . $c['nombre'] . '? No se puede deshacer.') ?>" onclick="return confirm(this.dataset.pregunta)">Eliminar</button>
+                        <details class="mas">
+                            <summary class="boton-suave">Más <i class="fas fa-chevron-down"></i></summary>
+                            <div>
+                                <?php foreach (array_diff(array_keys($textos), $pasos, [$estado]) as $clave): ?>
+                                <button name="nuevo_estado" value="<?= $clave ?>"><?= $textos[$clave] ?></button>
+                                <?php endforeach; ?>
+                                <button type="button" name="accion" value="eliminar" class="peligro" data-pregunta="<?= e('¿Eliminar la consulta de ' . $c['nombre'] . '?') ?>">Eliminar</button>
+                            </div>
+                        </details>
                     </form>
                 </footer>
             </article>

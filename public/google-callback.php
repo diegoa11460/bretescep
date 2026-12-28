@@ -4,17 +4,31 @@
  */
 require __DIR__ . '/../app/bootstrap.php';
 
-const ERROR_GOOGLE = 'login.php?error=google';
+/** Sin poder seguir con Google, vuelve a donde estaba. */
+function fallar(): void
+{
+    if (!empty($_SESSION['google_confirmar'])) {
+        avisar('No pudimos confirmar con Google que sos vos. Tiene que ser la misma cuenta con la que entraste.', 'error');
+        redirigir('mi-cuenta.php');
+    }
+    redirigir('login.php?error=google');
+}
+
+// Desde Mi cuenta: ya inició sesión y vuelve a pasar por Google antes de un cambio delicado
+if (!isset($_GET['code']) && !isset($_GET['error'])) {
+    $para = $_GET['confirmar'] ?? '';
+    $_SESSION['google_confirmar'] = Auth::autenticado() && in_array($para, ['clave', 'borrar'], true) ? $para : '';
+}
 
 $google = config('google');
 if (!$google['client_id'] || !$google['client_secret']) {
     error_log('Falta configurar el acceso con Google');
-    redirigir(ERROR_GOOGLE);
+    fallar();
 }
 
 // El usuario canceló o Google devolvió un error
 if (isset($_GET['error'])) {
-    redirigir(ERROR_GOOGLE);
+    fallar();
 }
 
 if (!isset($_GET['code'])) {
@@ -26,7 +40,7 @@ if (!isset($_GET['code'])) {
         'scope'         => 'email profile',
         'access_type'   => 'online',
         'state'         => $_SESSION['google_state'],
-    ]));
+    ] + ($_SESSION['google_confirmar'] ? ['prompt' => 'select_account'] : [])));
 }
 
 // La respuesta debe corresponder a un acceso iniciado en esta misma sesión
@@ -34,7 +48,7 @@ $esperado = $_SESSION['google_state'] ?? '';
 unset($_SESSION['google_state']);
 $recibido = $_GET['state'] ?? '';
 if ($esperado === '' || !is_string($recibido) || !hash_equals($esperado, $recibido)) {
-    redirigir(ERROR_GOOGLE);
+    fallar();
 }
 
 /** Pide un JSON a Google. Devuelve [] si falla. */
@@ -62,24 +76,37 @@ $token = pedir_json('https://oauth2.googleapis.com/token', [
     ]),
 ]);
 if (empty($token['access_token'])) {
-    redirigir(ERROR_GOOGLE);
+    fallar();
 }
 
 $perfil = pedir_json('https://www.googleapis.com/oauth2/v2/userinfo', [
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token['access_token']],
 ]);
-if (empty($perfil['email']) || empty($perfil['verified_email'])) {
-    redirigir(ERROR_GOOGLE);
+if (empty($perfil['id']) || empty($perfil['email']) || empty($perfil['verified_email'])) {
+    fallar();
 }
 
 $pdo = Database::conectar();
 if ($pdo === null) {
     redirigir('login.php?error=db');
 }
+$para = $_SESSION['google_confirmar'] ?? '';
+if ($para !== '' && Auth::autenticado()) {
+    if (!(new Auth($pdo))->confirmarConGoogle((int) $_SESSION['usuario_id'], $perfil['id'])) {
+        fallar();
+    }
+    redirigir("mi-cuenta.php?confirmado=$para#$para");
+}
+
 try {
-    (new Auth($pdo))->ingresarConGoogle($perfil['name'] ?? $perfil['email'], $perfil['email']);
+    $entro = (new Auth($pdo))->ingresarConGoogle($perfil['id'], $perfil['name'] ?? $perfil['email'], $perfil['email']);
 } catch (PDOException $e) {
     error_log('Error en acceso con Google: ' . $e->getMessage());
     redirigir('login.php?error=db');
 }
-redirigir('index.php');
+if (!$entro) {
+    // Ese correo ya tiene una cuenta: se pide su contraseña antes de unirlas
+    $_SESSION['google_unir'] = ['id' => $perfil['id'], 'email' => $perfil['email']];
+    redirigir('unir-google.php');
+}
+redirigir(Auth::destino());

@@ -1,8 +1,12 @@
 <?php
 require __DIR__ . '/../app/bootstrap.php';
 
+// Viene de querer comprar: después de entrar vuelve a la Tienda, con el carrito abierto
+if (($_GET['volver'] ?? '') === 'tienda') {
+    $_SESSION['volver'] = Pedidos::CARRITO;
+}
 if (Auth::autenticado()) {
-    redirigir('index.php');
+    redirigir(volver('index.php'));
 }
 
 $pdo = Database::conectar();
@@ -34,9 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$ok) {
         redirigir('login.php?error=credenciales');
     }
-    $volver = $_SESSION['volver'] ?? (Auth::tienePanel() ? 'admin/' : 'index.php');
-    unset($_SESSION['volver']);
-    redirigir($volver);
+    redirigir(Auth::destino());
 }
 
 $errores = [
@@ -44,10 +46,11 @@ $errores = [
     'campos'         => 'Por favor, completá todos los campos requeridos.',
     'existe'         => 'El nombre de usuario o correo electrónico ya se encuentra registrado.',
     'email_invalido' => 'El formato de correo electrónico ingresado no es válido.',
-    'pass_corta'     => 'La contraseña debe tener un mínimo de 8 caracteres.',
+    ...Clave::MOTIVOS,
     'pass_distinta'  => 'Las contraseñas no coinciden. Escribí la misma en los dos campos.',
     'acepto'         => 'Para crear la cuenta tenés que aceptar que guardemos tus datos.',
     'intentos'       => 'Demasiados intentos fallidos. Esperá 15 minutos y probá de nuevo.',
+    'limite'         => 'Se crearon muchas cuentas seguidas desde tu conexión. Esperá una hora y probá de nuevo.',
     'google'         => 'No se pudo autenticar con Google. Por favor, intentá nuevamente.',
     'sesion'         => 'El formulario venció. Por favor, intentá de nuevo.',
     'db'             => 'No se pudo conectar con la base de datos. Por favor, intentá más tarde.',
@@ -57,10 +60,10 @@ $modo          = ($_GET['modo'] ?? '') === 'registro' ? 'registro' : 'login';
 $mensaje_exito = '';
 $error         = '';
 
-if (($_GET['registro'] ?? '') === '1') {
-    $mensaje_exito = '¡Cuenta creada con éxito! Ya podés iniciar sesión con tus credenciales.';
-} elseif (($_GET['logout'] ?? '') === '1') {
+if (($_GET['logout'] ?? '') === '1') {
     $mensaje_exito = 'Has cerrado sesión correctamente. ¡Hasta pronto!';
+} elseif (($_GET['cuenta'] ?? '') === 'borrada') {
+    $mensaje_exito = 'Tu cuenta quedó borrada.';
 }
 
 if (is_string($_GET['error'] ?? null)) {
@@ -69,4 +72,6 @@ if (is_string($_GET['error'] ?? null)) {
     $error = $errores['db'];
 }
 
-vista('auth/login', compact('modo', 'mensaje_exito', 'error'));
+$comprando = ($_SESSION['volver'] ?? '') === Pedidos::CARRITO;
+
+vista('auth/login', compact('modo', 'mensaje_exito', 'error', 'comprando'));

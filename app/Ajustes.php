@@ -17,6 +17,13 @@ class Ajustes
         return self::$valores[$clave];
     }
 
+    /** Datos que hacen falta para vender en línea y siguen vacíos: [clave => etiqueta]. */
+    public static function faltan(): array
+    {
+        $vacios = array_filter(self::campos(), fn($campo, $clave) => !empty($campo['falta']) && self::valor($clave) === '', ARRAY_FILTER_USE_BOTH);
+        return array_map(fn($campo) => $campo['etiqueta'], $vacios);
+    }
+
     /** Guarda los cambios. Un valor null vuelve al original. */
     public static function guardar(PDO $pdo, array $cambios): void
     {

@@ -1,24 +1,20 @@
-// Función para mostrar / ocultar contraseña
-function togglePass(inputId, btn) {
-    const input = document.getElementById(inputId);
-    const icon = btn.querySelector('i');
-    if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.remove('fa-eye');
-        icon.classList.add('fa-eye-slash');
-    } else {
-        input.type = 'password';
-        icon.classList.remove('fa-eye-slash');
-        icon.classList.add('fa-eye');
-    }
-}
+// Mostrar u ocultar la contraseña
+document.querySelectorAll('.btn-toggle-pass').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const input = btn.parentElement.querySelector('input');
+        const icon = btn.querySelector('i');
+        const mostrar = input.type === 'password';
+        input.type = mostrar ? 'text' : 'password';
+        icon.classList.toggle('fa-eye', !mostrar);
+        icon.classList.toggle('fa-eye-slash', mostrar);
+        btn.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+});
 
-// Registro: las dos contraseñas tienen que ser iguales
-(function () {
-    const clave    = document.getElementById('reg-pass');
-    const repetida = document.getElementById('reg-pass2');
-    if (!clave || !repetida) return;
-    const aviso = document.getElementById('reg-pass-aviso');
+// Las dos contraseñas tienen que ser iguales: data-repite dice cuál es el otro campo
+document.querySelectorAll('[data-repite]').forEach(function (repetida) {
+    const clave = document.getElementById(repetida.dataset.repite);
+    const aviso = document.getElementById(repetida.getAttribute('aria-describedby'));
 
     function comparar() {
         const iguales = clave.value === repetida.value;
@@ -30,4 +26,52 @@ function togglePass(inputId, btn) {
     }
     clave.addEventListener('input', comparar);
     repetida.addEventListener('input', comparar);
-})();
+});
+
+// Contraseña nueva: dice si es segura mientras se escribe. El control que vale es el de Clave::debilidad()
+document.querySelectorAll('.fuerza').forEach(function (medidor) {
+    const clave   = document.getElementById(medidor.dataset.campo);
+    const texto   = medidor.querySelector('.fuerza-texto');
+    const tramos  = medidor.querySelectorAll('.fuerza-barra span');
+    const reglas  = medidor.querySelectorAll('.fuerza-reglas li');
+    const ayuda   = texto.textContent;
+    const comunes = JSON.parse(medidor.dataset.comunes);
+    const datos   = JSON.parse(medidor.dataset.datos);
+    const campos  = ['nombre', 'usuario', 'email'].map(nombre => clave.form.elements[nombre]).filter(Boolean);
+
+    const simplificar = valor => valor.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
+    function adivinable(valor) {
+        let resto = simplificar(valor);
+        if (new Set(resto).size < 5) return true;
+        datos.concat(campos.map(campo => campo.value))
+            .flatMap(dato => simplificar(dato.replace(/@.*$/, '')).split(/[^\p{L}\p{N}]+/u))
+            .concat(comunes)
+            .filter(palabra => palabra.length >= 3)
+            .sort((a, b) => b.length - a.length)
+            .forEach(palabra => { resto = resto.split(palabra).join(''); });
+        return [...resto].length < 6;
+    }
+
+    function revisar() {
+        const valor   = clave.value;
+        const larga   = [...valor].length >= 8;
+        const cumple  = [larga, /\p{Lu}/u.test(valor), /\d/.test(valor), larga && !adivinable(valor)];
+        const cuantas = cumple.filter(Boolean).length;
+        const segura  = cuantas === cumple.length;
+        const facil   = cuantas === 3 && !cumple[3];
+        const mensaje = !valor ? ayuda
+            : segura ? 'Contraseña segura'
+            : facil ? 'Contraseña insegura: es fácil de adivinar. No uses tu nombre, tu usuario ni palabras comunes.'
+            : 'Contraseña insegura';
+
+        medidor.dataset.nivel = !valor ? '' : segura ? 'segura' : 'insegura';
+        tramos.forEach((tramo, i) => tramo.classList.toggle('lleno', valor !== '' && i < Math.max(cuantas, 1)));
+        reglas.forEach((regla, i) => regla.classList.toggle('bien', cumple[i]));
+        if (texto.textContent !== mensaje) texto.textContent = mensaje;
+        clave.setCustomValidity(!valor || segura ? '' : facil ? mensaje : 'Contraseña insegura: usá 8 caracteres o más, con mayúsculas y números.');
+    }
+    // Todo el formulario: si después cambia el nombre o el usuario, se vuelve a revisar
+    clave.form.addEventListener('input', revisar);
+    revisar();
+});

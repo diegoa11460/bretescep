@@ -1,0 +1,26 @@
+/* Notificaciones del sitio y del panel. El movimiento está en notificar.js */
+
+/* Con JavaScript, el aviso del servidor no se ve fijo: se muestra como notificación */
+@media (scripting: enabled) { [data-notificar] { display: none !important; } }
+
+/* Salen de abajo del menú, a la altura del carrito */
+.burbujas { position: fixed; top: 84px; right: max(16px, calc((100vw - 1180px) / 2 + 20px)); z-index: 990; width: min(340px, calc(100vw - 32px)); pointer-events: none; }
+.burbujas svg { position: absolute; }
+.burbuja { position: relative; color: var(--blanco); pointer-events: auto; transform-origin: top right; }
+.burbuja-fondo { position: absolute; inset: 0; filter: url(#burbuja-gota) drop-shadow(0 8px 18px rgba(0,0,0,0.24)); }
+.burbuja-pildora, .burbuja-cuerpo { position: absolute; right: 0; background: var(--verde-oscuro); }
+.burbuja-pildora { top: 0; height: 44px; border-radius: 22px; }
+.burbuja-cuerpo { top: 34px; bottom: 0; left: 0; border-radius: 18px 0 18px 18px; transform-origin: top right; }
+.burbuja-cuerpo::before { content: ''; position: absolute; top: -12px; right: 0; width: 24px; height: 30px; background: inherit; } /* del lado derecho, título y mensaje son un solo borde */
+.burbuja-titulo { position: relative; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 100%; height: 44px; margin-left: auto; padding: 0 20px 0 9px; font-family: 'Montserrat', sans-serif; font-size: 0.95rem; }
+.burbuja-titulo i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--amarillo); color: var(--oscuro); font-size: 0.8rem; }
+.burbuja-texto { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 16px 16px 20px; }
+.burbuja-texto p { min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.burbuja-texto button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--amarillo); color: var(--oscuro); font: 800 0.88rem 'Montserrat', sans-serif; cursor: pointer; transition: background var(--transicion), transform 0.16s var(--salida); }
+.burbuja-texto button[hidden] { display: none; }
+.burbuja-texto button:active { transform: scale(0.96); }
+/* Sin mensaje: solo la burbuja del título */
+.burbuja.corta .burbuja-cuerpo, .burbuja.corta .burbuja-texto { display: none; }
+.burbuja :focus-visible { outline-color: var(--blanco); }
+@media (hover: hover) and (pointer: fine) { .burbuja-texto button:hover { background: var(--amarillo-hover); } }
+@media (max-width: 1060px) { .burbujas { top: 78px; } }

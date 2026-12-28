@@ -1,5 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ---- Botón de imprimir ----
+    document.querySelector('[data-imprimir]')?.addEventListener('click', () => window.print());
+
     // ---- Menú hamburguesa drawer lateral ----
     const hamburger  = document.getElementById('hamburger');
     const navLinks   = document.getElementById('nav-links');

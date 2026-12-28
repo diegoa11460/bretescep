@@ -1,5 +1,6 @@
 <?php
 $actual    = basename($_SERVER['SCRIPT_NAME']);
+$actual    = $actual === 'producto.php' ? 'tienda.php' : $actual;
 $conectado = Auth::autenticado();
 $nombre    = $_SESSION['usuario_nombre'] ?? '';
 $email     = $_SESSION['usuario_email'] ?? '';
@@ -45,9 +46,11 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
             <li><a href="<?= $archivo ?>"<?= $archivo === 'contacto.php' ? ' class="nav-cta"' : '' ?><?= $archivo === $actual ? ' aria-current="page"' : '' ?>><?= $texto ?></a></li>
             <?php endforeach; ?>
             <?php if ($conectado): ?>
-            <li class="drawer-logout"><a href="mis-pedidos.php"><i class="fas fa-clipboard-list"></i> Mis pedidos</a></li>
-            <?php if (Auth::tienePanel()): ?>
+            <?php /* Quien trabaja en el panel no compra: su cuenta se abre desde ahí */ if (Auth::tienePanel()): ?>
             <li class="drawer-logout"><a href="admin/"><i class="fas fa-cog"></i> Administrar</a></li>
+            <?php else: ?>
+            <li class="drawer-logout"><a href="mi-cuenta.php"><i class="fas fa-user-cog"></i> Mi cuenta</a></li>
+            <li class="drawer-logout"><a href="mis-pedidos.php"><i class="fas fa-clipboard-list"></i> Mis pedidos</a></li>
             <?php endif; ?>
             <li class="drawer-logout"><a href="logout.php" class="drawer-logout-btn"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a></li>
             <?php endif; ?>
@@ -68,15 +71,17 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
                         <span><?= e($email) ?></span>
                     </div>
                     <div class="user-dropdown-divider"></div>
-                    <a href="mis-pedidos.php" class="user-dropdown-item"><i class="fas fa-clipboard-list"></i> Mis pedidos</a>
                     <?php if (Auth::tienePanel()): ?>
                     <a href="admin/" class="user-dropdown-item admin-item"><i class="fas fa-cog"></i> Administrar</a>
+                    <?php else: ?>
+                    <a href="mi-cuenta.php" class="user-dropdown-item"><i class="fas fa-user-cog"></i> Mi cuenta</a>
+                    <a href="mis-pedidos.php" class="user-dropdown-item"><i class="fas fa-clipboard-list"></i> Mis pedidos</a>
                     <?php endif; ?>
                     <a href="logout.php" class="user-dropdown-item logout-item"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</a>
                 </div>
             </div>
             <?php else: ?>
-            <a href="login.php" class="login-btn" title="Iniciar Sesión">
+            <a href="login.php" class="login-btn" title="Iniciar Sesión" aria-label="Iniciar sesión">
                 <i class="fas fa-user-circle"></i>
             </a>
             <?php endif; ?>
@@ -90,4 +95,6 @@ $inicial   = mb_strtoupper(mb_substr($nombre, 0, 1));
 </header>
 
 <div class="nav-overlay" id="nav-overlay"></div>
+
+    <main id="contenido" tabindex="-1">
 

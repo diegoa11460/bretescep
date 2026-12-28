@@ -11,13 +11,13 @@ if ($id) {
     $producto = $stmt->fetch();
     if (!$producto) {
         avisar('Ese producto ya no existe.', 'error');
-        redirigir('index.php');
+        redirigir('equipamientos.php');
     }
 }
 // Sección del panel desde donde se abrió: la tienda exige precio al agregar
 $tienda     = $id ? $producto['precio'] !== null : isset($_GET['tienda']);
-$lista      = $tienda ? 'tienda.php' : 'index.php';
-$categorias = $pdo->query('SELECT id, nombre FROM categorias ORDER BY orden, id')->fetchAll();
+$lista      = $tienda ? 'tienda.php' : 'equipamientos.php';
+$categorias = $pdo->query('SELECT id, nombre, etiqueta FROM categorias ORDER BY orden, id')->fetchAll();
 $error      = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -92,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $pdo->prepare('INSERT INTO productos (categoria_id, nombre, titulo, descripcion, precio, imagen, orden, activo, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
                     ->execute([...$valores, $producto['stock']]);
+                $id_nuevo = $pdo->lastInsertId();
             }
             Cache::vaciar();
             $en_tienda = $producto['precio'] !== null;
@@ -100,7 +101,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 avisar($id ? 'Cambios guardados.' : 'Producto agregado.');
             }
-            redirigir($en_tienda ? 'tienda.php' : 'index.php');
+            // Vuelve a la lista, a la altura del producto
+            redirigir(($en_tienda ? 'tienda.php' : 'equipamientos.php') . '#producto-' . ($id ?: $id_nuevo));
         } catch (InvalidArgumentException $e) {
             $error = $e->getMessage();
         }

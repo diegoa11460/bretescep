@@ -11,10 +11,13 @@ CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
+    telefono VARCHAR(50) NULL COMMENT 'Lo completa el cliente; se usa para llenar la compra',
+    ciudad VARCHAR(100) NULL,
     usuario VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL COMMENT 'Cifrada. Vacía: solo entra con Google',
     rol ENUM('cliente', 'editor', 'admin') NOT NULL DEFAULT 'cliente',
     cambiar_clave BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Tiene una contraseña temporal: debe elegir la suya al entrar',
+    google_id VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE COMMENT 'Cuenta de Google con la que entra. NULL: solo con contraseña',
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -24,6 +27,15 @@ CREATE TABLE IF NOT EXISTS login_intentos (
     ip VARCHAR(45) NOT NULL,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_login_intentos (ip, fecha)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Formularios enviados desde cada conexión, para frenar los envíos en masa
+CREATE TABLE IF NOT EXISTS envios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    tipo VARCHAR(20) NOT NULL,
+    ip VARCHAR(45) NOT NULL,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_envios (tipo, ip, fecha)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Rubros del catálogo (Cepos, Básculas...)
@@ -68,13 +80,21 @@ CREATE TABLE IF NOT EXISTS consultas (
     CONSTRAINT fk_consultas_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Pedidos enviados desde el carrito de la tienda
+-- Compras de la tienda
 CREATE TABLE IF NOT EXISTS pedidos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NULL COMMENT 'Solo si la persona había iniciado sesión',
     nombre VARCHAR(100) NOT NULL,
     telefono VARCHAR(50) NOT NULL,
-    estado ENUM('pendiente', 'presupuestado', 'vendido', 'rechazado') NOT NULL DEFAULT 'pendiente',
+    latitud DECIMAL(9,6) NULL COMMENT 'Adónde entregar, si lo marcó en el mapa',
+    longitud DECIMAL(9,6) NULL,
+    estado ENUM('pendiente', 'pagado', 'enviado', 'entregado', 'cancelado') NOT NULL DEFAULT 'pendiente',
+    cancelado_por ENUM('cliente', 'sin_pago') NULL COMMENT 'NULL en un cancelado: lo canceló la empresa',
+    vence TIMESTAMP NULL COMMENT 'Si no paga hasta acá, se cancela solo. NULL: no vence',
+    pago_archivo VARCHAR(60) NULL COMMENT 'Comprobante, en storage/pagos/',
+    pago_fecha TIMESTAMP NULL COMMENT 'Cuándo subió el comprobante',
+    pago_rechazado BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Se le pidió otro comprobante',
+    pagado_fecha TIMESTAMP NULL COMMENT 'Cuándo la empresa confirmó el pago',
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_pedidos_estado_fecha (estado, fecha),
     CONSTRAINT fk_pedidos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (id) ON DELETE SET NULL
@@ -91,6 +111,21 @@ CREATE TABLE IF NOT EXISTS pedido_productos (
     reservado INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Unidades descontadas del stock por este pedido',
     CONSTRAINT fk_pedido_productos_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos (id) ON DELETE CASCADE,
     CONSTRAINT fk_pedido_productos_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Pedidos de presupuesto de Equipamientos, lo que se hace a medida
+CREATE TABLE IF NOT EXISTS presupuestos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    producto_id INT NULL COMMENT 'NULL si preguntó por una categoría o si el producto ya no está',
+    producto VARCHAR(100) NOT NULL COMMENT 'El nombre se copia, por si después se edita o borra',
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(50) NOT NULL,
+    ciudad VARCHAR(100) NULL,
+    instalacion BOOLEAN NULL COMMENT 'NULL: todavía no sabe',
+    estado ENUM('nuevo', 'presupuestado', 'aceptado', 'perdido') NOT NULL DEFAULT 'nuevo',
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_presupuestos_estado_fecha (estado, fecha),
+    CONSTRAINT fk_presupuestos_producto FOREIGN KEY (producto_id) REFERENCES productos (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Fotos de obras

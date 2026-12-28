@@ -1,14 +1,17 @@
 <?php
-/** Resumen de un pedido, para guardar o imprimir: el último de este navegador o, con ?pedido=, uno de la cuenta. */
+/** Resumen de un pedido de la cuenta, para guardar o imprimir. */
 require __DIR__ . '/../app/bootstrap.php';
 
+if (!Auth::autenticado()) {
+    $_SESSION['volver'] = 'mis-pedidos.php';
+    redirigir('login.php');
+}
 $pdo    = Database::conectar();
-$ultimo = $_SESSION['ultimo_pedido']['id'] ?? null;
-$id     = isset($_GET['pedido']) && is_string($_GET['pedido']) ? (int) $_GET['pedido'] : $ultimo;
-$pedido = $pdo && $id ? Pedidos::buscar($pdo, $id) : null;
+$id     = is_string($_GET['pedido'] ?? null) ? (int) $_GET['pedido'] : 0;
+$pedido = $pdo ? Pedidos::buscar($pdo, $id) : null;
 
 // Nadie puede abrir el pedido de otro cambiando el número de la dirección
-if ($pedido && $id !== $ultimo && (!Auth::autenticado() || (int) $pedido['usuario_id'] !== (int) $_SESSION['usuario_id'])) {
+if ($pedido && (int) $pedido['usuario_id'] !== (int) $_SESSION['usuario_id']) {
     $pedido = null;
 }
 

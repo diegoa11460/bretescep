@@ -2,16 +2,17 @@
     <section id="contacto" class="section-contacto">
         <div class="container contacto-aviso">
             <?php if (isset($_GET['enviado']) && $_GET['enviado'] == '1'): ?>
-                <div class="form-success">
+                <div class="form-success" role="status">
                     <i class="fas fa-check-circle"></i> ¡Mensaje enviado! Te contactaremos pronto.
                 </div>
             <?php elseif (is_string($_GET["error"] ?? null)): ?>
-                <div class="form-error">
+                <div class="form-error" role="alert">
                     <i class="fas fa-exclamation-circle"></i> <?= e([
                         "campos" => "Completá tu nombre y el mensaje.",
                         "email"  => "El correo electrónico no es válido.",
                         "acepto" => "Para responderte necesitamos que aceptes que guardemos tus datos.",
                         "sesion" => "El formulario venció. Por favor, envialo de nuevo.",
+                        "limite" => "Recibimos muchos mensajes seguidos desde tu conexión. Esperá un rato o escribinos por WhatsApp.",
                     ][$_GET["error"]] ?? "Error al enviar. Por favor, contactanos por WhatsApp.") ?>
                 </div>
             <?php endif; ?>
@@ -59,21 +60,21 @@
             <div class="contacto-form" data-animate="fade-left">
                 <form action="send_mail.php" method="POST" id="contact-form">
                     <?= csrf_campo() ?>
-                    <h3>Envianos tu consulta</h3>
+                    <h2>Envianos tu consulta</h2>
 
                     <div class="form-group">
                         <label for="nombre">Nombre completo *</label>
-                        <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" required>
+                        <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" autocomplete="name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="telefono">Teléfono / WhatsApp</label>
-                        <input type="tel" id="telefono" name="telefono" placeholder="+595 9XX XXX XXX">
+                        <input type="tel" id="telefono" name="telefono" placeholder="+595 9XX XXX XXX" autocomplete="tel">
                     </div>
 
                     <div class="form-group">
                         <label for="email">Correo electrónico</label>
-                        <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com">
+                        <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com" autocomplete="email">
                     </div>
 
                     <div class="form-group">
@@ -92,7 +93,7 @@
                     <div class="form-group">
                         <label for="mensaje">Mensaje *</label>
                         <textarea id="mensaje" name="mensaje" rows="4" 
-                            placeholder="Contanos sobre tu proyecto, cantidad de animales, ubicación, etc." required></textarea>
+                            placeholder="Contanos qué necesitás y en qué ciudad estás." required></textarea>
                     </div>
 
                     <?= casilla_datos('responder mi consulta') ?>

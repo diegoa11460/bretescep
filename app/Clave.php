@@ -11,6 +11,53 @@ class Clave
 
     private const TIPO = 'pbkdf2_sha512';
 
+    /** Por qué se rechaza una contraseña nueva: motivo => mensaje. */
+    public const MOTIVOS = [
+        'pass_corta'  => 'La contraseña debe tener un mínimo de 8 caracteres.',
+        'pass_simple' => 'La contraseña es insegura: combiná mayúsculas y números.',
+        'pass_facil'  => 'La contraseña es insegura porque es fácil de adivinar. No uses tu nombre, tu usuario ni palabras comunes.',
+    ];
+
+    /** Lo primero que se prueba para adivinar una contraseña. En minúsculas y sin acentos. */
+    public const COMUNES = [
+        'contrasena', 'password', 'paraguay', 'usuario', 'bretes', 'qwerty', 'cepos', 'admin',
+        '1234', '4321', '5678', '8765', 'abcd', 'asdf',
+    ];
+
+    /**
+     * Motivo por el que una contraseña nueva es insegura, o '' si es segura.
+     * $datos: nombre, usuario y correo de la persona. login.js aplica las mismas reglas mientras se escribe.
+     */
+    public static function debilidad(string $clave, array $datos): string
+    {
+        if (mb_strlen($clave) < 8) {
+            return 'pass_corta';
+        }
+        if (!preg_match('/\p{Lu}/u', $clave) || !preg_match('/\d/', $clave)) {
+            return 'pass_simple';
+        }
+        return self::adivinable($clave, $datos) ? 'pass_facil' : '';
+    }
+
+    /** true si repite casi siempre lo mismo o si, sin los datos de la persona ni las palabras comunes, queda muy poco. */
+    private static function adivinable(string $clave, array $datos): bool
+    {
+        $texto = self::simplificar($clave);
+        if (count(array_unique(mb_str_split($texto))) < 5) {
+            return true;
+        }
+        // Del correo cuenta solo lo que va antes de la arroba
+        $propias  = preg_split('/[^\p{L}\p{N}]+/u', self::simplificar(implode(' ', preg_replace('/@.*$/', '', $datos))));
+        $palabras = array_filter(array_merge($propias, self::COMUNES), fn($palabra) => mb_strlen($palabra) >= 3);
+        usort($palabras, fn($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+        return mb_strlen(str_replace($palabras, '', $texto)) < 6;
+    }
+
+    private static function simplificar(string $texto): string
+    {
+        return strtr(mb_strtolower($texto, 'UTF-8'), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n']);
+    }
+
     public static function proteger(string $clave): string
     {
         $sal = random_bytes(16);

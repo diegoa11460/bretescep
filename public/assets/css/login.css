@@ -93,7 +93,7 @@ body {
     margin: 0 auto;
 }
 
-.panel-form h2 {
+.panel-form h1 {
     font-family: 'Montserrat', sans-serif;
     font-weight: 900;
     font-size: 1.85rem;
@@ -137,7 +137,7 @@ body {
     border: 2px solid var(--borde-input);
     border-radius: 8px;
     font-family: 'Lato', sans-serif;
-    font-size: 0.95rem;
+    font-size: 1rem; /* con menos, el iPhone agranda la página al tocar el campo */
     font-weight: 500;
     color: var(--texto-oscuro);
     background: #ffffff;
@@ -152,36 +152,6 @@ body {
 .input-group input:focus {
     border-color: var(--borde-input-focus);
     box-shadow: 0 0 0 4px rgba(5, 124, 62, 0.16);
-}
-
-/* Campo de Contraseña con Botón de Ojo */
-.pass-input-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.pass-input-wrapper input {
-    padding-right: 46px;
-}
-
-.btn-toggle-pass {
-    position: absolute;
-    right: 12px;
-    background: none;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    font-size: 1rem;
-    padding: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color var(--transicion);
-}
-
-.btn-toggle-pass:hover {
-    color: var(--verde-principal);
 }
 
 /* Botón de Envío */
@@ -260,7 +230,7 @@ body {
 }
 
 .divider-google span {
-    color: #94a3b8;
+    color: #64748b;
     font-size: 0.78rem;
     font-family: 'Montserrat', sans-serif;
     font-weight: 700;
@@ -345,7 +315,7 @@ body {
     filter: drop-shadow(0 6px 14px rgba(0,0,0,0.25));
 }
 
-.welcome-content h3 {
+.welcome-content h2 {
     font-family: 'Montserrat', sans-serif;
     font-size: 2rem;
     font-weight: 900;
@@ -377,7 +347,3 @@ body {
 .casilla-datos { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 16px; font-size: 0.9rem; line-height: 1.45; color: #5b6472; cursor: pointer; }
 .casilla-datos input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #057C3E; }
 .casilla-datos a { color: #057C3E; text-decoration: underline; }
-
-.pass-aviso { margin-top: 6px; font-size: 0.88rem; font-weight: 700; color: #057C3E; }
-.pass-aviso:empty { display: none; }
-.pass-aviso.mal { color: #b91c1c; }

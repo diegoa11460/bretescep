@@ -4,7 +4,7 @@
             <div class="section-header" data-animate="fade-up">
                 <span class="section-label">Tienda</span>
                 <h1>Comprá en línea</h1>
-                <p>Productos listos para vender. Armá tu pedido y coordinamos el pago y la entrega por WhatsApp.</p>
+                <p>Productos ya hechos y disponibles, listos para entregar. Pagás por transferencia o giro y nosotros te lo llevamos.</p>
             </div>
             <?php if ($aviso): ?><p class="tienda-aviso" role="alert"><?= e($aviso) ?></p><?php endif; ?>
             <?php if ($categorias): ?>

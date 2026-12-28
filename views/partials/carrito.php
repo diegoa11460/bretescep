@@ -1,8 +1,15 @@
+<?php
+// Lo que había elegido antes de que venciera la sesión
+$recuperar = Auth::autenticado() ? ($_SESSION['carrito'] ?? null) : null;
+if ($recuperar) {
+    unset($_SESSION['carrito']);
+}
+?>
 <!-- PANEL CARRITO: solo lo que se vende en la Tienda -->
 <div class="carrito-overlay" id="carrito-overlay"></div>
-<div class="carrito-panel" id="carrito-panel" role="dialog" aria-label="Mi pedido" data-precios="<?= e(json_encode(Catalogo::precios() ?: null, JSON_FORCE_OBJECT)) ?>" data-stock="<?= e(json_encode(Catalogo::stock(), JSON_FORCE_OBJECT)) ?>">
+<div class="carrito-panel" id="carrito-panel" role="dialog" aria-label="Mi pedido" data-precios="<?= e(json_encode(Catalogo::precios() ?: null, JSON_FORCE_OBJECT)) ?>" data-stock="<?= e(json_encode(Catalogo::stock(), JSON_FORCE_OBJECT)) ?>"<?= $recuperar ? ' data-recuperar="' . e(json_encode($recuperar)) . '"' : '' ?>>
     <div class="carrito-panel-header">
-        <h3>Mi pedido <span id="carrito-total-num"></span></h3>
+        <h2>Mi pedido <span id="carrito-total-num"></span></h2>
         <button class="carrito-cerrar" id="carrito-cerrar" type="button" aria-label="Cerrar"><i class="fas fa-times"></i></button>
     </div>
     <p class="carrito-aviso" id="carrito-aviso" role="status" hidden></p>
@@ -22,24 +29,18 @@
             <?php endforeach; ?>
             <li><a href="condiciones.php" target="_blank">Condiciones de compra y devoluciones</a></li>
         </ul>
-        <form action="pedido.php" method="POST" target="_blank" class="carrito-form">
+        <?php if (!Auth::autenticado()): ?>
+        <div class="carrito-entrar">
+            <p>Para comprar necesitás una cuenta. Lo que elegiste queda guardado.</p>
+            <a href="login.php?volver=tienda" class="btn btn-main btn-full"><i class="fas fa-user"></i> Iniciá sesión para comprar</a>
+            <p>¿No tenés cuenta? <a href="login.php?modo=registro&amp;volver=tienda">Creá una</a></p>
+        </div>
+        <?php else: ?>
+        <form action="comprar.php" method="POST">
             <input type="hidden" name="productos" id="carrito-productos">
-            <h4>Tus datos</h4>
-            <label>Nombre
-                <span class="carrito-campo"><i class="fas fa-user"></i>
-                <input type="text" name="nombre" maxlength="100" autocomplete="name" required placeholder="Juan Pérez" value="<?= e($_SESSION['usuario_nombre'] ?? '') ?>"></span>
-            </label>
-            <label>Teléfono
-                <span class="carrito-campo"><i class="fas fa-phone"></i>
-                <input type="tel" name="telefono" maxlength="50" autocomplete="tel" required placeholder="0981 123 456" pattern="(\D*\d){6,}\D*" title="Escribí tu número completo"></span>
-            </label>
-            <?= casilla_datos('atender mi pedido') ?>
-            <button type="submit" class="btn btn-main btn-full">
-                <i class="fab fa-whatsapp"></i> Comprar por WhatsApp
-            </button>
-            <p>Se abre WhatsApp con tu pedido ya escrito.</p>
-            <p id="carrito-comprobante" hidden><a href="comprobante.php" target="_blank">Ver el comprobante de tu pedido</a></p>
+            <button type="submit" class="btn btn-main btn-full">Finalizar compra <i class="fas fa-arrow-right"></i></button>
         </form>
+        <?php endif; ?>
         <button type="button" class="carrito-limpiar" id="carrito-limpiar">Vaciar pedido</button>
     </div>
 </div>

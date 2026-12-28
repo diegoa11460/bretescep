@@ -11,6 +11,7 @@
     <link rel="icon" type="image/jpeg" href="assets/img/marca/logo-cebu.jpg">
 
     <link rel="stylesheet" href="<?= asset('css/login.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/clave.css') ?>">
 </head>
 <body>
 
@@ -18,7 +19,7 @@
         <i class="fas fa-arrow-left"></i> Volver al Inicio
     </a>
 
-    <div class="main-container">
+    <main class="main-container">
         <div class="auth-card">
             
             <!-- Panel del Formulario -->
@@ -27,54 +28,58 @@
 
                     <!-- Mensajes de Estado (Éxito / Error) -->
                     <?php if (!empty($mensaje_exito)): ?>
-                        <div class="alert-box success-box">
+                        <div class="alert-box success-box" role="status">
                             <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($mensaje_exito); ?>
                         </div>
                     <?php endif; ?>
 
                     <?php if (!empty($error)): ?>
-                        <div class="alert-box error-box">
+                        <div class="alert-box error-box" role="alert">
                             <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error); ?>
                         </div>
                     <?php endif; ?>
 
                     <?php if ($modo === 'registro'): ?>
                         <!-- ================= FORMULARIO DE REGISTRO ================= -->
-                        <h2>Crea tu cuenta</h2>
-                        <p class="subtitle">Completá tus datos para registrarte en la plataforma</p>
+                        <h1>Crea tu cuenta</h1>
+                        <p class="subtitle"><?= $comprando ? 'Creá tu cuenta para terminar la compra. Tu carrito queda guardado.' : 'Completá tus datos para registrarte en la plataforma' ?></p>
+
+                        <?php vista('auth/google', ['texto' => 'Registrarme con Google']); ?>
+                        <div class="divider-google"><span>o completá tus datos</span></div>
 
                         <form action="registro.php" method="POST" id="form-registro">
                             <?= csrf_campo() ?>
                             <div class="input-group">
                                 <label for="reg-nombre"><i class="fas fa-user"></i> Nombre completo *</label>
-                                <input type="text" id="reg-nombre" name="nombre" placeholder="Ej: Juan Pérez" required>
+                                <input type="text" id="reg-nombre" name="nombre" placeholder="Ej: Juan Pérez" autocomplete="name" required>
                             </div>
 
                             <div class="input-group">
                                 <label for="reg-email"><i class="fas fa-envelope"></i> Correo electrónico *</label>
-                                <input type="email" id="reg-email" name="email" placeholder="ejemplo@correo.com" required>
+                                <input type="email" id="reg-email" name="email" placeholder="ejemplo@correo.com" autocomplete="email" required>
                             </div>
 
                             <div class="input-group">
                                 <label for="reg-usuario"><i class="fas fa-at"></i> Nombre de usuario *</label>
-                                <input type="text" id="reg-usuario" name="usuario" placeholder="juanperez" required>
+                                <input type="text" id="reg-usuario" name="usuario" placeholder="juanperez" autocomplete="username" required>
                             </div>
 
                             <div class="input-group pass-group">
                                 <label for="reg-pass"><i class="fas fa-lock"></i> Contraseña *</label>
                                 <div class="pass-input-wrapper">
-                                    <input type="password" id="reg-pass" name="password" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" required>
-                                    <button type="button" class="btn-toggle-pass" onclick="togglePass('reg-pass', this)">
+                                    <input type="password" id="reg-pass" name="password" placeholder="Usá mayúsculas y números" minlength="8" autocomplete="new-password" aria-describedby="reg-pass-fuerza" required>
+                                    <button type="button" class="btn-toggle-pass" aria-label="Mostrar contraseña">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
+                                <?php vista('auth/fuerza', ['campo' => 'reg-pass', 'datos' => []]); ?>
                             </div>
 
                             <div class="input-group pass-group">
                                 <label for="reg-pass2"><i class="fas fa-lock"></i> Repetir contraseña *</label>
                                 <div class="pass-input-wrapper">
-                                    <input type="password" id="reg-pass2" name="password2" placeholder="Escribila otra vez" autocomplete="new-password" aria-describedby="reg-pass-aviso" required>
-                                    <button type="button" class="btn-toggle-pass" onclick="togglePass('reg-pass2', this)">
+                                    <input type="password" id="reg-pass2" name="password2" data-repite="reg-pass" placeholder="Escribila otra vez" autocomplete="new-password" aria-describedby="reg-pass-aviso" required>
+                                    <button type="button" class="btn-toggle-pass" aria-label="Mostrar contraseña">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
@@ -94,21 +99,21 @@
 
                     <?php else: ?>
                         <!-- ================= FORMULARIO DE LOGIN ================= -->
-                        <h2>¡Bienvenido!</h2>
-                        <p class="subtitle">Ingresá a tu cuenta de Bretes y Cepos PY</p>
+                        <h1>¡Bienvenido!</h1>
+                        <p class="subtitle"><?= $comprando ? 'Ingresá a tu cuenta para terminar la compra. Tu carrito queda guardado.' : 'Ingresá a tu cuenta de Bretes y Cepos PY' ?></p>
 
                         <form action="login.php" method="POST" id="form-login">
                             <?= csrf_campo() ?>
                             <div class="input-group">
                                 <label for="log-usuario"><i class="fas fa-user"></i> Correo o usuario</label>
-                                <input type="text" id="log-usuario" name="usuario" placeholder="Tu usuario o correo" required>
+                                <input type="text" id="log-usuario" name="usuario" placeholder="Tu usuario o correo" autocomplete="username" required>
                             </div>
 
                             <div class="input-group pass-group">
                                 <label for="log-pass"><i class="fas fa-lock"></i> Contraseña</label>
                                 <div class="pass-input-wrapper">
-                                    <input type="password" id="log-pass" name="password" placeholder="••••••••" required>
-                                    <button type="button" class="btn-toggle-pass" onclick="togglePass('log-pass', this)">
+                                    <input type="password" id="log-pass" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                                    <button type="button" class="btn-toggle-pass" aria-label="Mostrar contraseña">
                                         <i class="fas fa-eye"></i>
                                     </button>
                                 </div>
@@ -121,11 +126,8 @@
 
                         <div class="divider-google"><span>o continuar con</span></div>
 
-                        <a href="google-callback.php" class="btn-google">
-                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-                            Google
-                        </a>
-                        <p class="nota-privacidad">Si seguís con Google, aceptás que guardemos tu nombre y tu correo para tu cuenta. <a href="privacidad.php">Cómo los cuidamos</a></p>
+                        <?php vista('auth/google', ['texto' => 'Google']); ?>
+
 
                         <div class="switch-container">
                             <span>¿No tienes cuenta aún?</span>
@@ -141,13 +143,13 @@
             <div class="panel-welcome">
                 <div class="welcome-content">
                     <img src="assets/img/marca/logo-cebu.jpg" alt="Logo Bretes y Cepos" class="welcome-logo">
-                    <h3>Bretes y Cepos PY</h3>
+                    <h2>Bretes y Cepos PY</h2>
                     <p>Infraestructura y equipamientos de alta calidad para potenciar el campo paraguayo.</p>
                 </div>
             </div>
 
         </div>
-    </div>
+    </main>
 
     <script src="<?= asset('js/login.js') ?>"></script>
 </body>

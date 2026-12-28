@@ -1,14 +1,18 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 $pdo = Auth::exigirPanel();
+Pedidos::cancelarVencidos($pdo);
 
-$estados = ['pendiente' => 'Pendientes', 'presupuestado' => 'Presupuestados', 'vendido' => 'Vendidos', 'rechazado' => 'Rechazados'];
+$estados = ['pendiente' => 'Esperando pago', 'pagado' => 'Pagados', 'enviado' => 'En camino', 'entregado' => 'Entregados', 'cancelado' => 'Cancelados'];
 $estado  = is_string($_GET['estado'] ?? null) && isset($estados[$_GET['estado']]) ? $_GET['estado'] : 'pendiente';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (csrf_valido() && campo('accion') === 'eliminar') {
         Pedidos::eliminar($pdo, (int) campo('id'));
         avisar('Pedido N.º ' . (int) campo('id') . ' eliminado.');
+    } elseif (csrf_valido() && campo('accion') === 'otro-pago') {
+        Pedidos::pedirOtroPago($pdo, (int) campo('id'));
+        avisar('Pedido N.º ' . (int) campo('id') . ': el cliente va a ver que tiene que subir otro comprobante.');
     } elseif (!csrf_valido() || !isset($estados[campo('nuevo_estado')])) {
         avisar('No se pudo guardar el cambio. Intentá de nuevo.', 'error');
     } else {

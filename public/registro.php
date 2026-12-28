@@ -25,8 +25,9 @@ if (campo('acepto') !== '1') {
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     redirigir(FORMULARIO . '&error=email_invalido');
 }
-if (strlen($password) < 8) {
-    redirigir(FORMULARIO . '&error=pass_corta');
+$debilidad = Clave::debilidad($password, [$nombre, $usuario, $email]);
+if ($debilidad !== '') {
+    redirigir(FORMULARIO . '&error=' . $debilidad);
 }
 if ($password !== $repetida) {
     redirigir(FORMULARIO . '&error=pass_distinta');
@@ -36,11 +37,18 @@ $pdo = Database::conectar();
 if ($pdo === null) {
     redirigir(FORMULARIO . '&error=db');
 }
+if (!Limite::permite($pdo, 'cuenta')) {
+    redirigir(FORMULARIO . '&error=limite');
+}
 
 try {
-    $creado = (new Auth($pdo))->registrar($nombre, $email, $usuario, $password);
+    $auth   = new Auth($pdo);
+    $creado = $auth->registrar($nombre, $email, $usuario, $password);
+    if ($creado) {
+        $auth->ingresar($usuario, $password);
+    }
 } catch (PDOException $e) {
     error_log('Error en registro: ' . $e->getMessage());
     redirigir(FORMULARIO . '&error=db');
 }
-redirigir($creado ? 'login.php?registro=1' : FORMULARIO . '&error=existe');
+redirigir($creado ? volver('index.php') : FORMULARIO . '&error=existe');

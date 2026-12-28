@@ -15,7 +15,7 @@ $whatsapp = enlace_whatsapp('Hola, tengo una consulta sobre las condiciones de c
         <article class="container texto-legal">
             <h1>Condiciones de compra</h1>
             <p>Acá te contamos cómo se compra, cómo se entrega y qué podés hacer si algo no sale bien.</p>
-            <p class="texto-fecha">Última actualización: 23 de diciembre de 2026</p>
+            <p class="texto-fecha">Última actualización: 27 de diciembre de 2026</p>
 
             <h2>Quiénes somos</h2>
             <ul>
@@ -28,12 +28,14 @@ $whatsapp = enlace_whatsapp('Hola, tengo una consulta sobre las condiciones de c
             <h2>Cómo se compra</h2>
             <ul>
                 <li><strong>Armás tu pedido</strong> con los productos que querés. Antes de enviarlo podés cambiar las cantidades o sacar productos.</li>
-                <li><strong>Lo enviás por WhatsApp.</strong> Guardamos tu pedido con un número, te reservamos las unidades y podés descargar tu comprobante.</li>
-                <li><strong>Coordinamos</strong> el pago, la entrega y el costo final. La compra queda cerrada recién cuando los dos la confirmamos.</li>
+                <li><strong>Iniciás sesión</strong> o creás tu cuenta. Para mirar los precios no hace falta.</li>
+                <li><strong>Nosotros te lo llevamos.</strong> Estamos en Quiindy y nos comunicamos con vos para coordinar la entrega.</li>
+                <li><strong>Confirmás y pagás</strong> por transferencia o giro. Te mostramos en el momento adónde enviarlo y te reservamos los productos durante <?= Pedidos::DIAS_PARA_PAGAR ?> días. Si no recibimos el pago en ese plazo, el pedido se cancela solo.</li>
+                <li><strong>Subís el comprobante</strong> y revisamos el pago. La compra queda cerrada cuando lo confirmamos, y en Mis pedidos ves cuándo sale para tu lugar.</li>
             </ul>
-            <p>Lo que está en <a href="tienda.php">Tienda</a> está listo para vender, con precio en guaraníes. Lo que está en <a href="equipamientos.php">Equipamientos</a> muestra lo que podemos hacer: no se compra en el sitio, se conversa por WhatsApp. Si querés una copia de tu pedido, pedínosla cuando quieras.</p>
+            <p>Lo que está en <a href="tienda.php">Tienda</a> está listo para vender, con precio en guaraníes. Lo que está en <a href="equipamientos.php">Equipamientos</a> muestra lo que podemos hacer: no se compra en el sitio, se conversa por WhatsApp. El resumen de cada pedido queda en <a href="mis-pedidos.php">Mis pedidos</a>.</p>
 
-            <?php foreach (['compra_pago' => 'Pago', 'compra_impuestos' => 'Impuestos', 'compra_entrega' => 'Entrega y envío', 'compra_garantia' => 'Garantía'] as $clave => $titulo): ?>
+            <?php foreach (['compra_pago' => 'Pago', 'compra_impuestos' => 'Impuestos', 'compra_entrega' => 'Entrega', 'compra_garantia' => 'Garantía'] as $clave => $titulo): ?>
             <?php if (ajuste($clave) !== ''): ?>
             <h2><?= $titulo ?></h2>
             <p><?= nl2br(e(ajuste($clave))) ?></p>
@@ -53,7 +55,7 @@ $whatsapp = enlace_whatsapp('Hola, tengo una consulta sobre las condiciones de c
             <p>Si no podemos cumplir con la entrega, te avisamos y te devolvemos lo que hayas pagado. Solo cambiamos un producto por otro parecido si vos lo aceptás.</p>
 
             <h2>Para cancelar</h2>
-            <p>Antes de confirmar la compra podés cancelar sin costo, con un mensaje por WhatsApp y tu número de pedido.</p>
+            <p>Mientras no hayas pagado, podés cancelar sin costo en <a href="mis-pedidos.php">Mis pedidos</a>. Si ya pagaste, escribinos por WhatsApp con tu número de pedido.</p>
 
             <h2>Si no nos ponemos de acuerdo</h2>
             <p>Primero hablemos: escribinos por <a href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">WhatsApp</a>. Si no lo resolvemos, podés reclamar ante la SEDECO, la Secretaría de Defensa del Consumidor y el Usuario.</p>

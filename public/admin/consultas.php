@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $cantidades = $pdo->query('SELECT estado, COUNT(*) FROM consultas GROUP BY estado')->fetchAll(PDO::FETCH_KEY_PAIR);
-$stmt = $pdo->prepare('SELECT * FROM consultas WHERE estado = ? ORDER BY fecha DESC, id DESC LIMIT 200');
+$stmt = $pdo->prepare('SELECT *, TIMESTAMPDIFF(MINUTE, fecha, NOW()) AS minutos FROM consultas WHERE estado = ? ORDER BY fecha DESC, id DESC LIMIT 200');
 $stmt->execute([$estado]);
 
 vista('admin/inicio', ['titulo' => 'Consultas', 'seccion' => 'consultas']);

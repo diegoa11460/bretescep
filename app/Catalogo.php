@@ -18,10 +18,45 @@ class Catalogo
         return self::filtrar(fn($modelo) => isset($modelo['precio']));
     }
 
+    /** Un producto de la Tienda con los datos de su categoría, o null si no está a la venta. */
+    public static function producto(int $id): ?array
+    {
+        foreach (self::tienda() as $categoria) {
+            foreach ($categoria['modelos'] as $modelo) {
+                if (($modelo['id'] ?? null) === $id) {
+                    return $modelo + ['categoria' => $categoria['nombre'], 'etiqueta' => $categoria['etiqueta']];
+                }
+            }
+        }
+        return null;
+    }
+
     /** Lo que se hace a pedido: productos sin precio, que van a presupuesto. */
     public static function aPedido(): array
     {
         return self::filtrar(fn($modelo) => !isset($modelo['precio']));
+    }
+
+    /** Fotos del Inicio para los equipos que todavía no tienen una propia: nombre => [foto, cómo se muestra]. */
+    private const FOTOS_INICIO = [
+        'Básculas'           => ['productos/balanza.webp', 'recorte'],
+        'Portones de Madera' => ['galeria/bretescepos.jpg', 'portones'],
+    ];
+
+    /** Categorías de Equipamientos con una foto para el Inicio, si hay: la del primer modelo que tenga una de buen tamaño. */
+    public static function paraInicio(): array
+    {
+        return array_map(function ($categoria) {
+            [$foto, $estilo] = self::FOTOS_INICIO[$categoria['nombre']] ?? [null, ''];
+            foreach ($categoria['modelos'] as $modelo) {
+                $archivo = BASE_PATH . '/public/assets/img/productos/' . $modelo['imagen'];
+                if (Imagenes::existe($modelo['imagen']) && (@getimagesize($archivo)[0] ?? 0) >= 600) {
+                    [$foto, $estilo] = ['productos/' . rawurlencode($modelo['imagen']), ''];
+                    break;
+                }
+            }
+            return $categoria + ['foto' => $foto, 'estilo' => $estilo];
+        }, self::aPedido());
     }
 
     /** Precios vigentes: [nombre => guaraníes]. */
@@ -58,8 +93,7 @@ class Catalogo
         } catch (PDOException $e) {
             error_log('Error al leer los precios: ' . $e->getMessage());
         }
-        // Sin base, el pedido llega igual por WhatsApp con los últimos precios conocidos
-        return self::precios();
+        return []; // sin la base no se puede vender
     }
 
     private static function filtrar(callable $condicion): array
@@ -79,6 +113,9 @@ class Catalogo
         return Cache::recordar('catalogo', function () {
             $pdo = Database::conectar();
             try {
+                if ($pdo) {
+                    Pedidos::cancelarVencidos($pdo); // su stock vuelve a estar a la venta
+                }
                 return $pdo ? self::leer($pdo) : null;
             } catch (PDOException $e) {
                 error_log('Error al leer el catálogo: ' . $e->getMessage());
@@ -90,7 +127,7 @@ class Catalogo
     private static function leer(PDO $pdo): array
     {
         $modelos = [];
-        $productos = $pdo->query('SELECT categoria_id, nombre, titulo, descripcion, precio, stock, imagen FROM productos WHERE activo = 1 ORDER BY orden, id');
+        $productos = $pdo->query('SELECT id, categoria_id, nombre, titulo, descripcion, precio, stock, imagen FROM productos WHERE activo = 1 ORDER BY orden, id');
         foreach ($productos as $producto) {
             $modelos[$producto['categoria_id']][] = $producto;
         }

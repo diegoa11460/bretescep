@@ -27,6 +27,11 @@ if ($email !== '' && (strlen($email) > 100 || !filter_var($email, FILTER_VALIDAT
     redirigir('contacto.php?error=email');
 }
 
+$pdo = Database::conectar();
+if ($pdo && !Limite::permite($pdo, 'consulta')) {
+    redirigir('contacto.php?error=limite');
+}
+
 $servicios = [
     'bretes'    => 'Bretes Ganaderos',
     'cepos'     => 'Cepos de Contención',

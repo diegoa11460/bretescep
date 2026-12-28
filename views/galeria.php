@@ -7,10 +7,13 @@
             </div>
             <div class="galeria-grid">
                 <?php foreach ($fotos as $foto): ?>
+                    <figure>
                     <a class="galeria-item" href="assets/img/galeria/<?= e(rawurlencode($foto['imagen'])) ?>" target="_blank">
                         <img src="assets/img/galeria/<?= e(rawurlencode($foto['imagen'])) ?>" alt="<?= e($foto['descripcion'] ?: 'Obra de Bretes y Cepos Paraguay') ?>" loading="lazy">
                         <div class="galeria-overlay"><i class="fas fa-expand-alt"></i></div>
                     </a>
+                    <?php if ($foto['descripcion']): ?><figcaption><?= e($foto['descripcion']) ?></figcaption><?php endif; ?>
+                    </figure>
                 <?php endforeach; ?>
             </div>
             <div class="galeria-cta">

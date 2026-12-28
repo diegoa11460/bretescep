@@ -19,6 +19,8 @@ class Database
                 [
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    // Las fechas salen de la base en la misma hora que usa PHP, aunque el servidor esté en otro país
+                    PDO::MYSQL_ATTR_INIT_COMMAND => "SET time_zone = '" . date('P') . "'",
                 ]
             );
         } catch (PDOException $e) {

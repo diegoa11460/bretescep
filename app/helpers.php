@@ -50,7 +50,7 @@ function telefono_whatsapp(string $telefono): string
 /** Datos que el cliente completa en el chat al pedir un presupuesto. */
 function datos_presupuesto(): string
 {
-    return "Cantidad de animales: \nCiudad: \n¿Con instalación?: ";
+    return "Ciudad: \n¿Con instalación?: ";
 }
 
 /** Enlace al WhatsApp de la empresa con el mensaje ya escrito. */
@@ -78,6 +78,21 @@ function guaranies(int $monto): string
     return 'Gs. ' . number_format($monto, 0, ',', '.');
 }
 
+/** Hace cuánto pasó algo. Los minutos los calcula MySQL, que es quien puso la fecha. */
+function hace(string $fecha, int $minutos): string
+{
+    if ($minutos >= 7 * 1440) {
+        return 'el ' . date('d/m/Y', strtotime($fecha));
+    }
+    foreach ([1440 => 'día', 60 => 'hora', 1 => 'minuto'] as $unidad => $nombre) {
+        if ($minutos >= $unidad) {
+            $n = intdiv($minutos, $unidad);
+            return "hace $n $nombre" . ($n === 1 ? '' : 's');
+        }
+    }
+    return 'recién';
+}
+
 /** Páginas del menú principal: archivo => nombre. */
 function menu(): array
 {
@@ -97,11 +112,35 @@ function redirigir(string $url): void
     exit;
 }
 
+/** Adónde seguir después de entrar: lo que la persona quería hacer o, si no había nada, $defecto. */
+function volver(string $defecto): string
+{
+    $url = $_SESSION['volver'] ?? $defecto;
+    unset($_SESSION['volver']);
+    return $url;
+}
+
 /** Lee un campo de texto enviado por POST. */
 function campo(string $nombre): string
 {
     $valor = $_POST[$nombre] ?? '';
     return is_string($valor) ? trim(mb_scrub($valor, 'UTF-8')) : '';
+}
+
+/** Igual, en una sola línea y con un largo máximo. */
+function campo_linea(string $nombre, int $largo): string
+{
+    return mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', campo($nombre))), 0, $largo);
+}
+
+/**
+ * true si el formulario se envió desde este mismo sitio. Reemplaza a csrf_valido() en la compra y el presupuesto:
+ * pueden quedar abiertos más tiempo que la sesión, y no se tienen que perder por eso.
+ */
+function mismo_origen(): bool
+{
+    $origen = parse_url($_SERVER['HTTP_ORIGIN'] ?? '');
+    return ($origen['host'] ?? '') . (isset($origen['port']) ? ':' . $origen['port'] : '') === $_SERVER['HTTP_HOST'];
 }
 
 /** Casilla obligatoria para guardar datos personales (Decreto 1165/2014, art. 13). */

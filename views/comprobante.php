@@ -6,11 +6,13 @@
             <?php else: ?>
             <?php $total = Pedidos::total($pedido['productos']); $presupuesto = Pedidos::aPresupuestar($pedido['productos']); ?>
             <h1>Pedido N.º <?= (int) $pedido['id'] ?></h1>
-            <p>Recibimos tu pedido. Guardá este comprobante: no es una factura.</p>
+            <p><?= $pedido['estado'] === 'cancelado' ? '<strong>Este pedido está cancelado.</strong>' : 'Recibimos tu pedido. Guardá este comprobante: no es una factura.' ?></p>
             <ul>
                 <li><strong>Fecha:</strong> <?= e(date('d/m/Y H:i', strtotime($pedido['fecha']))) ?></li>
                 <li><strong>Nombre:</strong> <?= e($pedido['nombre']) ?></li>
                 <li><strong>Teléfono:</strong> <?= e($pedido['telefono']) ?></li>
+                <li><strong>Entrega:</strong> a cargo de Bretes y Cepos Paraguay</li>
+                <li><strong>Estado:</strong> <?= Pedidos::paraCliente($pedido)[0] ?></li>
                 <li><strong>Vendedor:</strong> <?= e(ajuste('empresa_razon') ?: 'Bretes y Cepos Paraguay') ?>, <?= e(ajuste('telefono')) ?></li>
             </ul>
             <table>
@@ -29,11 +31,11 @@
                 <?php endif; ?>
             </table>
             <ul>
-                <?php foreach (['compra_pago' => 'Pago', 'compra_impuestos' => 'Impuestos', 'compra_entrega' => 'Entrega y envío', 'compra_garantia' => 'Garantía'] as $clave => $titulo): ?>
+                <?php foreach (['compra_pago' => 'Pago', 'compra_impuestos' => 'Impuestos', 'compra_entrega' => 'Entrega', 'compra_garantia' => 'Garantía'] as $clave => $titulo): ?>
                 <?php if (ajuste($clave) !== ''): ?><li><strong><?= $titulo ?>:</strong> <?= nl2br(e(ajuste($clave))) ?></li><?php endif; ?>
                 <?php endforeach; ?>
             </ul>
-            <p class="no-imprimir"><button type="button" class="btn btn-main" onclick="window.print()"><i class="fas fa-print"></i> Imprimir o guardar en PDF</button></p>
+            <p class="no-imprimir"><button type="button" class="btn btn-main" data-imprimir><i class="fas fa-print"></i> Imprimir o guardar en PDF</button></p>
             <p class="no-imprimir"><a href="condiciones.php">Condiciones de compra</a></p>
             <?php endif; ?>
         </article>

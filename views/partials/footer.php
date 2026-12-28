@@ -1,3 +1,5 @@
+    </main>
+
     <!-- ===================== FOOTER ===================== -->
     <footer>
         <div class="container footer-grid">
@@ -10,7 +12,7 @@
                 </div>
             </div>
             <div class="footer-links">
-                <h4>Navegación</h4>
+                <h2>Navegación</h2>
                 <ul>
                     <?php foreach (menu() as $archivo => $texto): ?>
                     <li><a href="<?= $archivo ?>"><?= $texto ?></a></li>
@@ -18,7 +20,7 @@
                 </ul>
             </div>
             <div class="footer-contacto">
-                <h4>Contacto</h4>
+                <h2>Contacto</h2>
                 <p><i class="fas fa-phone"></i> <a href="tel:+<?= whatsapp() ?>"><?= e(ajuste('telefono')) ?></a></p>
                 <p><i class="fab fa-whatsapp"></i> <a href="https://wa.me/<?= whatsapp() ?>" target="_blank">WhatsApp</a></p>
                 <p><i class="fas fa-map-marker-alt"></i> Paraguay</p>

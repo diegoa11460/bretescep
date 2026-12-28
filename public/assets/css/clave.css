@@ -1,0 +1,56 @@
+/* Campos de contraseña: los usan iniciar sesión, crear cuenta y Mi cuenta */
+
+/* Campo de Contraseña con Botón de Ojo */
+.pass-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pass-input-wrapper input {
+    padding-right: 52px;
+}
+
+.btn-toggle-pass {
+    position: absolute;
+    right: 5px;
+    width: 44px;
+    height: 44px;
+    background: none;
+    border: none;
+    color: #64748b;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.btn-toggle-pass:hover {
+    color: #057C3E;
+}
+
+.pass-aviso { margin-top: 6px; font-size: 0.88rem; font-weight: 700; color: #057C3E; }
+.pass-aviso:empty { display: none; }
+.pass-aviso.mal { color: #b91c1c; }
+
+/* Contraseña segura o insegura */
+/* Aparece recién al escribir */
+.fuerza { display: none; margin-top: 10px; }
+.fuerza[data-nivel="insegura"], .fuerza[data-nivel="segura"] { display: block; }
+.fuerza-barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.fuerza-barra span { height: 5px; border-radius: 3px; background: #e2e8f0; transition: background-color 0.2s ease; }
+.fuerza[data-nivel="insegura"] .lleno { background: #b91c1c; }
+.fuerza[data-nivel="segura"] .lleno { background: #057C3E; }
+.fuerza-texto { margin-top: 7px; font-size: 0.88rem; font-weight: 700; line-height: 1.4; color: #5b6472; }
+.fuerza-texto::before { font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-right: 6px; }
+.fuerza[data-nivel="insegura"] .fuerza-texto { color: #b91c1c; }
+.fuerza[data-nivel="insegura"] .fuerza-texto::before { content: '\f071'; }
+.fuerza[data-nivel="segura"] .fuerza-texto { color: #057C3E; }
+.fuerza[data-nivel="segura"] .fuerza-texto::before { content: '\f3ed'; }
+.fuerza-reglas { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 12px; margin-top: 7px; font-size: 0.85rem; color: #5b6472; }
+.fuerza-reglas li::before { content: '\f111'; font-family: 'Font Awesome 6 Free'; font-weight: 400; font-size: 0.78rem; margin-right: 7px; }
+.fuerza-reglas .bien { color: #057C3E; font-weight: 700; }
+.fuerza-reglas .bien::before { content: '\f058'; font-weight: 900; }

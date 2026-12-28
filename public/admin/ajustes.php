@@ -48,6 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Vacío o igual al original: no hace falta guardarlo
             $cambios[$clave] = $valor === '' || $valor === $campo['defecto'] ? null : $valor;
         }
+        // Es fácil escribir el teléfono en el casillero de la billetera: así, el cliente no lo vería
+        if (preg_match('/\d{4}/', preg_replace('/\D/', '', $valores['giro_billetera']))) {
+            throw new InvalidArgumentException('En "Nombre de la billetera" va solo el nombre, como Tigo Money. El teléfono va en "Número de línea para recibir giros".');
+        }
         foreach ($fotos as $clave => $archivo) {
             $cambios[$clave] = 'portada/' . Imagenes::guardar($archivo, 'portada');
         }
