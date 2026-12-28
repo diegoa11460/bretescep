@@ -11,6 +11,7 @@
                 <dt>Usuario</dt><dd><?= e($nueva['usuario']) ?></dd>
                 <dt>Contraseña temporal</dt><dd><?= e($nueva['clave']) ?></dd>
             </dl>
+            <button type="button" class="boton" data-copiar="<?= e("Hola, {$nueva['nombre']}. Ya podés entrar a tu cuenta de Bretes y Cepos.\n\nUsuario: {$nueva['usuario']}\nContraseña temporal: {$nueva['clave']}\n\nEntrá acá: {pagina}\nTe va a pedir que elijas tu propia contraseña.") ?>"><i class="fas fa-copy"></i> Copiar mensaje para WhatsApp</button>
         </div>
         <?php endif; ?>
         <div class="titulo">

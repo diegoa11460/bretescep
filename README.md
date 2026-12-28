@@ -33,7 +33,7 @@ Paso a paso, para quien nunca lo hizo: [INSTALAR.md](INSTALAR.md). En resumen:
 | --- | --- |
 | Cliente | Solo el sitio |
 | Editor | Equipamientos, tienda, categorías, galería, pedidos, presupuestos y consultas |
-| Administrador | Lo anterior, más usuarios y datos del sitio (teléfono, datos legales, condiciones de compra, textos y fotos del inicio) |
+| Administrador | Lo anterior, más usuarios y datos del sitio (teléfono, datos legales, condiciones de compra, textos y fotos del inicio) y el correo que manda los códigos |
 
 Un producto **con precio** se vende en la Tienda y tiene su propia página (`producto.php?id=`). **Sin precio**, se muestra en Equipamientos: "Me interesa" abre un formulario corto, que queda en el panel, en Presupuestos, y sigue en WhatsApp. Para comprar en la Tienda hay que iniciar sesión; para mirar y consultar, no.
 
@@ -55,7 +55,7 @@ Las **notificaciones** ("Agregado al carrito", "Cambios guardados") están en `a
 
 ## Crear el primer administrador
 
-Las demás cuentas se crean desde el panel, en Usuarios, con el rol que corresponda. Quien se registra en el sitio siempre queda como cliente. Si alguien olvida su contraseña, ahí mismo se le da una temporal (el botón de la llave), que tiene que cambiar al entrar.
+Las demás cuentas se crean desde el panel, en Usuarios, con el rol que corresponda. Quien se registra en el sitio siempre queda como cliente. Si alguien olvida su contraseña y no puede recuperarla por correo, ahí mismo se le da una temporal (el botón de la llave), que tiene que cambiar al entrar.
 
 1. Registrá la cuenta en el sitio.
 2. Ejecutá `C:\xampp\php\php.exe bin\hacer-admin.php correo@ejemplo.com`.
@@ -71,7 +71,7 @@ UPDATE usuarios SET rol = 'admin' WHERE email = 'correo@ejemplo.com';
 1. Subí todo el proyecto a `htdocs`, incluidos los archivos `.htaccess`, pero no `.git/` ni tu `config/config.local.php`.
 2. Creá allí `config/config.local.php` con los datos de producción y `'debug' => false`.
 3. Si la base es nueva, importá `database/schema.sql` sin las líneas `CREATE DATABASE` y `USE`.
-4. Si la base ya tenía la tabla `usuarios` sin la columna `rol`, importá después `001_rol_usuarios.sql` y `003_galeria_ajustes.sql`, de `database/migraciones/`. Si no tenía la tabla `pedidos`, importá también `004_pedidos.sql`. Si `productos` no tenía la columna `precio`, importá `005_precios.sql`. Si `usuarios` no tenía la columna `cambiar_clave`, importá `006_cuentas_desde_panel.sql`. Si `productos` no tenía la columna `stock`, importá `007_stock.sql`. Si `usuarios` no tenía la columna `google_id`, importá `008_google.sql`. Si `usuarios` no tenía la columna `telefono`, importá `009_mi_cuenta.sql`. Si no existía la tabla `presupuestos`, importá `010_presupuestos.sql`. Si `pedidos` no tenía la columna `pago_archivo`, importá `011_compra_en_linea.sql`. Si no existía la tabla `envios`, importá por último `012_seguridad.sql`.
+4. Si la base ya tenía la tabla `usuarios` sin la columna `rol`, importá después `001_rol_usuarios.sql` y `003_galeria_ajustes.sql`, de `database/migraciones/`. Si no tenía la tabla `pedidos`, importá también `004_pedidos.sql`. Si `productos` no tenía la columna `precio`, importá `005_precios.sql`. Si `usuarios` no tenía la columna `cambiar_clave`, importá `006_cuentas_desde_panel.sql`. Si `productos` no tenía la columna `stock`, importá `007_stock.sql`. Si `usuarios` no tenía la columna `google_id`, importá `008_google.sql`. Si `usuarios` no tenía la columna `telefono`, importá `009_mi_cuenta.sql`. Si no existía la tabla `presupuestos`, importá `010_presupuestos.sql`. Si `pedidos` no tenía la columna `pago_archivo`, importá `011_compra_en_linea.sql`. Si no existía la tabla `envios`, importá `012_seguridad.sql`. Si no existía la tabla `codigos_clave`, importá por último `013_codigos_clave.sql`.
 5. Activá el certificado SSL gratuito del dominio en el panel del hosting **antes** de subir el sitio: `.htaccess` manda todas las visitas a `https://`, menos en `localhost` y en la red de tu casa.
 
 Las fotos subidas desde el panel quedan en `public/assets/img/` del hosting (`productos/`, `galeria/` y `portada/`) y los comprobantes de pago en `storage/pagos/`: no borres esas carpetas al actualizar el sitio.
@@ -84,6 +84,10 @@ Las fotos subidas desde el panel quedan en `public/assets/img/` del hosting (`pr
 - **Navegador:** `app/bootstrap.php` manda los avisos de seguridad. El navegador solo ejecuta el código de `assets/js/`: un `<script>` o un `onclick` dentro del HTML no funcionan, y lo que se cargue de otro sitio hay que sumarlo a esa lista.
 - **Cookies:** el aviso (`views/partials/cookies.php`, `cookies.js`) deja elegir. Lo único optativo es el mapa de Google de Contacto, que se carga solo si `acepta_mapa()`. Si se agrega algo de otro sitio que use cookies, hay que sumarlo al aviso y a `views/privacidad.php`.
 - **Compras:** los precios y el stock se controlan en el servidor, y cada persona ve solo sus pedidos.
+
+## Recuperar la contraseña por correo
+
+En "¿Olvidaste tu contraseña?" (`public/olvide.php`) el cliente elige: por WhatsApp, y un administrador le da una temporal con la llave de Usuarios, o por correo, con un código de 6 números (`app/Recuperar.php`). Vence a los 10 minutos, sirve una vez y admite 5 intentos. Los correos salen de una cuenta de Gmail (`app/Smtp.php`) que se pone en el panel, en **Correo**: ahí están los pasos, se prueba y avisa si deja de funcionar. Queda en `storage/correo.php`, que no se sube a Git. Si no se puso ninguna, usa `correo.smtp_usuario` y `correo.smtp_clave` de la configuración. Sin cuenta, o si Google anula su clave, el sitio ofrece solo WhatsApp.
 
 ## Acceso con Google
 

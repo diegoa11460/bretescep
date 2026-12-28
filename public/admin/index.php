@@ -35,6 +35,11 @@ if (Auth::esAdmin() && !Pagos::medios()) {
         ? ['fa-wallet', 'Falta tu número de línea', 'Cargaste la billetera, pero no el teléfono adonde te giran', 'ajustes.php#pago', 'Cargar número', true, null]
         : ['fa-wallet', 'Cargá dónde te pagan', 'Sin tu cuenta o tu línea, el cliente no sabe adónde pagar', 'ajustes.php#pago', 'Cargar', true, null];
 }
+if (Auth::esAdmin() && !Correo::cuenta()) {
+    $tareas[] = ['fa-paper-plane', 'Poné el correo que manda los códigos', 'Sin eso, quien olvida su contraseña tiene que escribirles', 'correo.php', 'Poner', false, null];
+} elseif (Auth::esAdmin() && Correo::fallando()) {
+    $tareas[] = ['fa-paper-plane', 'El correo dejó de funcionar', 'A los clientes no les llega el código para recuperar su contraseña', 'correo.php', 'Arreglar', true, null];
+}
 if ($agotados) {
     $tareas[] = ['fa-box-open', $agotados === 1 ? '1 producto agotado' : "$agotados productos agotados", 'En la Tienda aparece sin el botón de compra', 'tienda.php?ver=agotado', 'Reponer', true, null];
 }

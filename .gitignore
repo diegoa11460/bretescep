@@ -1,6 +1,7 @@
 # Claves y configuración propia de cada entorno
 /config/config.local.php
 /config/config.produccion.php
+/storage/correo.php*
 
 # Registros
 /storage/logs/*

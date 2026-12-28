@@ -27,8 +27,10 @@ $grupos = [
 if (Auth::esAdmin()) {
     $grupos['Administración'] = [
         'usuarios' => ['usuarios.php', 'fa-users', 'Usuarios'],
+        'correo'   => ['correo.php', 'fa-paper-plane', 'Correo'],
         'ajustes'  => ['ajustes.php', 'fa-sliders-h', 'Datos del sitio'],
     ];
+    $pendientes['correo'] = (int) Correo::fallando();
 }
 $nombre_cuenta = $_SESSION['usuario_nombre'] ?? '';
 ?>

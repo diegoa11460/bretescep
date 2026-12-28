@@ -51,20 +51,113 @@ pregunta.addEventListener('click', e => {
 });
 pregunta.addEventListener('close', () => {
     if (pregunta.returnValue !== 'si') return;
-    sinGuardar = false;
+    saliendo = true;
     botonBorrar.type = 'submit';
     botonBorrar.form.requestSubmit(botonBorrar);
 });
 
-/* ===== Cambios sin guardar: el navegador avisa antes de salir ===== */
-let sinGuardar = false;
-document.querySelectorAll('form[data-cambios]').forEach(form => {
-    form.addEventListener('input', () => { sinGuardar = true; });
-    form.addEventListener('submit', () => { sinGuardar = false; });
+/* ===== Copiar un mensaje listo para pegar en el chat ===== */
+document.querySelectorAll('[data-copiar]').forEach(boton => {
+    // El navegador solo deja copiar en páginas seguras (https o localhost)
+    if (!navigator.clipboard) { boton.hidden = true; return; }
+    boton.addEventListener('click', () => {
+        navigator.clipboard.writeText(boton.dataset.copiar.replace('{pagina}', new URL('../login.php', location.href).href)).then(
+            () => notificar({ titulo: 'Copiado', texto: 'Pegalo en el chat con esa persona.' }),
+            () => notificar({ titulo: 'No se pudo copiar', texto: 'Seleccioná los datos y copialos a mano.', icono: 'fa-exclamation' })
+        );
+    });
 });
-addEventListener('beforeunload', e => {
-    if (sinGuardar) e.preventDefault();
-});
+
+/* ===== Cambios sin guardar =====
+   Al tocar un enlace pregunta el panel. Al cerrar la pestaña, recargar o volver atrás solo puede preguntar el navegador, con su propio cartel. */
+let saliendo = false;
+const formCambios = document.querySelector('form[data-cambios]');
+const leerDatos = () => {
+    const datos = {};
+    for (const [nombre, valor] of new FormData(formCambios)) {
+        if (nombre !== 'csrf') (datos[nombre] ??= []).push(valor instanceof File ? valor.name + valor.size : valor);
+    }
+    return datos;
+};
+const alAbrir = formCambios && leerDatos();
+// Compara con lo que había: si escribió algo y lo dejó como estaba, no molesta
+const cambiados = () => {
+    if (!formCambios || saliendo) return [];
+    const ahora = leerDatos();
+    return [...new Set([...Object.keys(alAbrir), ...Object.keys(ahora)])].filter(n => String(alAbrir[n]) !== String(ahora[n]));
+};
+
+if (formCambios) {
+    formCambios.addEventListener('submit', () => { saliendo = true; });
+    addEventListener('beforeunload', e => {
+        if (cambiados().length) e.preventDefault();
+    });
+
+    const salida = document.createElement('dialog');
+    salida.className = 'pregunta salida';
+    salida.setAttribute('aria-labelledby', 'salida-titulo');
+    salida.innerHTML = `<form method="dialog"><h2 id="salida-titulo">¿Salir sin guardar?</h2><p></p>
+        <div><button class="boton-suave" value="no">Seguir acá</button><button class="boton-suave perder" value="salir">Salir sin guardar</button><button class="boton" value="guardar" autofocus>Guardar y salir</button></div></form>`;
+    document.body.append(salida);
+    let destino = '';
+
+    // El título que se ve al lado del campo: "Teléfono / WhatsApp"
+    const tituloDe = nombre => {
+        const campo = formCambios.elements[nombre];
+        if (!campo) return '';
+        if (campo instanceof RadioNodeList) return campo[0].closest('fieldset')?.querySelector('legend')?.textContent.trim() ?? '';
+        if (campo.type === 'file') return campo.closest('.campo-foto')?.querySelector(':scope > p')?.textContent.trim() || 'Foto';
+        const textos = campo.labels?.[0] && document.createTreeWalker(campo.labels[0], NodeFilter.SHOW_TEXT);
+        while (textos?.nextNode()) {
+            const texto = textos.currentNode.textContent.replace(/\(.*\)/, '').trim();
+            if (texto) return texto;
+        }
+        return '';
+    };
+    // "Cambiaste “Teléfono”, “Ubicación” y 2 datos más"
+    const resumen = nombres => {
+        const titulos = [...new Set(nombres.map(tituloDe).filter(Boolean))].slice(0, 2).map(t => `“${t}”`);
+        if (!titulos.length) return 'Hiciste cambios';
+        const otros = nombres.length - titulos.length;
+        return 'Cambiaste ' + titulos.join(otros ? ', ' : ' y ') + (otros ? ` y ${otros} ${otros === 1 ? 'dato' : 'datos'} más` : '');
+    };
+
+    document.addEventListener('click', e => {
+        const enlace = e.target.closest('a[href]');
+        if (!enlace || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || enlace.target === '_blank') return;
+        const url = new URL(enlace.href);
+        const mismaPagina = url.hash && url.pathname === location.pathname && url.search === location.search;
+        const nombres = mismaPagina || !url.protocol.startsWith('http') ? [] : cambiados();
+        if (!nombres.length) return;
+        e.preventDefault();
+        destino = enlace.href;
+        salida.querySelector('p').textContent = resumen(nombres) + '. Todavía no está guardado: si salís ahora, se pierde.';
+        salida.returnValue = 'no';
+        salida.showModal();
+    });
+    salida.addEventListener('close', () => {
+        if (salida.returnValue === 'salir') {
+            saliendo = true;
+            location.href = destino;
+        } else if (salida.returnValue === 'guardar' && formCambios.reportValidity()) {
+            sessionStorage.setItem('al-guardar', destino);
+            formCambios.requestSubmit();
+        }
+    });
+}
+
+// Eligió "Guardar y salir": si se guardó sigue adonde iba, y si hubo un error se queda para corregirlo
+const seguirA = sessionStorage.getItem('al-guardar');
+sessionStorage.removeItem('al-guardar');
+if (seguirA && !document.querySelector('.aviso-error')) {
+    // Fuera del panel no hay quien muestre el aviso
+    if (new URL(seguirA).pathname.includes('/admin/')) sessionStorage.setItem('guardado', '1');
+    saliendo = true;
+    location.replace(seguirA);
+} else if (sessionStorage.getItem('guardado')) {
+    sessionStorage.removeItem('guardado');
+    notificar({ titulo: 'Guardado', texto: 'Tus cambios quedaron guardados.' });
+}
 
 /* ===== Buscar y filtrar una lista sin recargar ===== */
 const herramientas = document.querySelector('[data-filtrar]');

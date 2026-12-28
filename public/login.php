@@ -73,5 +73,8 @@ if (is_string($_GET['error'] ?? null)) {
 }
 
 $comprando = ($_SESSION['volver'] ?? '') === Pedidos::CARRITO;
+// Acaba de registrarse o de cambiar la contraseña que olvidó: se le avisa y se deja puesto su usuario
+$recien = $_SESSION['recien'] ?? null;
+unset($_SESSION['recien']);
 
-vista('auth/login', compact('modo', 'mensaje_exito', 'error', 'comprando'));
+vista('auth/login', compact('modo', 'mensaje_exito', 'error', 'comprando', 'recien'));

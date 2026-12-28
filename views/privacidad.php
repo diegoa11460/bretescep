@@ -23,7 +23,7 @@
             <h2>Quién más interviene</h2>
             <ul>
                 <li><strong>WhatsApp:</strong> cuando nos consultás por un equipamiento o por un pedido, se abre WhatsApp con el mensaje escrito. Lo que envíes ahí queda sujeto a las reglas de WhatsApp.</li>
-                <li><strong>Google:</strong> si elegís entrar con tu cuenta de Google. También nos da las letras del sitio y, si lo aceptás, el mapa de Contacto.</li>
+                <li><strong>Google:</strong> si elegís entrar con tu cuenta de Google. También nos da las letras del sitio y, si lo aceptás, el mapa de Contacto, y por Gmail te mandamos el código si olvidás tu contraseña.</li>
                 <li><strong>Cloudflare:</strong> entrega los íconos del sitio.</li>
                 <li><strong>OpenStreetMap:</strong> nos da el mapa para marcar el lugar de la entrega, solo si lo abrís. Recibe la dirección IP de tu conexión.</li>
                 <li><strong>El servicio donde está alojado el sitio,</strong> que guarda la base de datos.</li>
@@ -43,6 +43,7 @@
                 <li>Solo las personas autorizadas por la empresa ven los pedidos, los comprobantes de pago, los presupuestos y las consultas.</li>
                 <li>Después de varios intentos fallidos, el inicio de sesión se bloquea por un rato.</li>
                 <li>Si cambiás tu contraseña, tu cuenta se cierra en los otros aparatos.</li>
+                <li>Si la olvidás, el código que te mandamos vence a los <?= Recuperar::MINUTOS ?> minutos y sirve una sola vez.</li>
             </ul>
 
             <h2>Tus derechos</h2>

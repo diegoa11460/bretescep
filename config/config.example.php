@@ -27,5 +27,8 @@ return [
     'correo' => [
         // Casilla que recibe las consultas del formulario
         'destinatario' => '',
+        // Gmail que manda los códigos para recuperar la contraseña. Es más fácil ponerlo desde el panel, en Correo
+        'smtp_usuario' => '',
+        'smtp_clave'   => '',
     ],
 ];

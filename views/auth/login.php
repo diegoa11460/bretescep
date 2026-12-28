@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/jpeg" href="assets/img/marca/logo-cebu.jpg">
 
+    <link rel="stylesheet" href="<?= asset('css/notificar.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/login.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/clave.css') ?>">
 </head>
@@ -32,6 +33,11 @@
                         <div class="alert-box success-box" role="status">
                             <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($mensaje_exito); ?>
                         </div>
+                    <?php endif; ?>
+
+                    <?php if ($recien): ?>
+                        <?php [$titulo, $detalle] = $recien['motivo'] === 'clave' ? ['¡Contraseña cambiada!', 'Ya podés iniciar sesión con la nueva.'] : ['¡Te registraste!', 'Tu cuenta quedó creada. Ya podés iniciar sesión.']; ?>
+                        <p class="alert-box success-box" role="status" data-notificar="<?= $titulo ?>"><?= $detalle ?></p>
                     <?php endif; ?>
 
                     <?php if (!empty($error)): ?>
@@ -101,19 +107,23 @@
                     <?php else: ?>
                         <!-- ================= FORMULARIO DE LOGIN ================= -->
                         <h1>¡Bienvenido!</h1>
+                        <?php if ($recien): ?>
+                        <p class="subtitle"><?= $recien['motivo'] === 'clave' ? 'Tu contraseña ya está cambiada' : 'Tu cuenta ya está creada' ?>. Iniciá sesión para <?= $comprando ? 'terminar la compra: tu carrito queda guardado' : 'entrar' ?>.</p>
+                        <?php else: ?>
                         <p class="subtitle"><?= $comprando ? 'Ingresá a tu cuenta para terminar la compra. Tu carrito queda guardado.' : 'Ingresá a tu cuenta de Bretes y Cepos PY' ?></p>
+                        <?php endif; ?>
 
                         <form action="login.php" method="POST" id="form-login">
                             <?= csrf_campo() ?>
                             <div class="input-group">
                                 <label for="log-usuario"><i class="fas fa-user"></i> Correo o usuario</label>
-                                <input type="text" id="log-usuario" name="usuario" placeholder="Tu usuario o correo" autocomplete="username" required>
+                                <input type="text" id="log-usuario" name="usuario" placeholder="Tu usuario o correo" autocomplete="username" value="<?= e($recien['usuario'] ?? '') ?>" required>
                             </div>
 
                             <div class="input-group pass-group">
                                 <label for="log-pass"><i class="fas fa-lock"></i> Contraseña</label>
                                 <div class="pass-input-wrapper">
-                                    <input type="password" id="log-pass" name="password" placeholder="••••••••" autocomplete="current-password" required>
+                                    <input type="password" id="log-pass" name="password" placeholder="••••••••" autocomplete="current-password" required<?= $recien ? ' autofocus' : '' ?>>
                                     <button type="button" class="btn-toggle-pass" aria-label="Mostrar contraseña">
                                         <i class="fas fa-eye"></i>
                                     </button>
@@ -123,7 +133,7 @@
                             <button type="submit" class="btn-submit">
                                 <i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN
                             </button>
-                            <p class="olvido"><a href="<?= e(enlace_whatsapp('Hola, olvidé la contraseña de mi cuenta en la página.')) ?>" target="_blank" rel="noopener">¿Olvidaste tu contraseña? Escribinos</a></p>
+                            <p class="olvido"><a href="olvide.php">¿Olvidaste tu contraseña?</a></p>
                         </form>
 
                         <div class="divider-google"><span>o continuar con</span></div>
@@ -153,6 +163,7 @@
         </div>
     </main>
 
+    <script src="<?= asset('js/notificar.js') ?>"></script>
     <script src="<?= asset('js/login.js') ?>"></script>
 </body>
 </html>
