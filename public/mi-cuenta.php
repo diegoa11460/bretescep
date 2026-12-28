@@ -32,10 +32,14 @@ if ($cuenta && $_SERVER['REQUEST_METHOD'] === 'POST') {
         return $auth->confirmarClave($id, $texto('actual')) ? '' : 'Tu contraseña actual no es correcta.';
     };
 
+    // Si algo falla, el formulario vuelve con lo que había escrito
+    if ($accion === 'datos') {
+        $cuenta = ['nombre' => campo_linea('nombre', 100), 'telefono' => campo_linea('telefono', 50), 'ciudad' => campo_linea('ciudad', 100)] + $cuenta;
+    }
+
     if (!csrf_valido()) {
         $errores[$accion] = 'El formulario venció. Por favor, intentá de nuevo.';
     } elseif ($accion === 'datos') {
-        $cuenta = ['nombre' => campo_linea('nombre', 100), 'telefono' => campo_linea('telefono', 50), 'ciudad' => campo_linea('ciudad', 100)] + $cuenta;
         if ($cuenta['nombre'] === '') {
             $errores['datos'] = 'Escribí tu nombre.';
         } elseif ($cuenta['telefono'] !== '' && strlen(preg_replace('/\D/', '', $cuenta['telefono'])) < 6) {
@@ -45,7 +49,7 @@ if ($cuenta && $_SERVER['REQUEST_METHOD'] === 'POST') {
             avisar('Tus datos quedaron guardados.');
             redirigir('mi-cuenta.php');
         }
-    } elseif ($accion === 'clave') {
+    } elseif ($accion === 'clave' && $cuenta['con_clave']) {
         $nueva     = $texto('password');
         $debilidad = Clave::debilidad($nueva, [$cuenta['nombre'], $cuenta['usuario'], $cuenta['email']]);
         if ($debilidad !== '') {
@@ -57,11 +61,15 @@ if ($cuenta && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (!$auth->cambiarClave($id, $nueva)) {
             $errores['clave'] = 'Elegí una contraseña distinta de la que ya tenés.';
         } else {
-            avisar($cuenta['con_clave'] ? 'Tu contraseña quedó cambiada. Si tenías la cuenta abierta en otro aparato, ahí se cerró.' : 'Listo: ahora también podés entrar con tu contraseña.');
+            avisar('Tu contraseña quedó cambiada. Si tenías la cuenta abierta en otro aparato, ahí se cerró.');
             redirigir('mi-cuenta.php');
         }
     } elseif ($accion === 'borrar') {
         $error = $comprobar();
+        // Quien entra con Google no escribe una contraseña: sin esto, un toque de más borraría la cuenta
+        if ($error === '' && !$cuenta['con_clave'] && campo('entiendo') !== '1') {
+            $error = 'Marcá la casilla para confirmar que querés borrar tu cuenta.';
+        }
         if ($error === '' && !Cuenta::borrar($pdo, $id)) {
             $error = 'Esta cuenta la tiene que borrar un administrador.';
         }

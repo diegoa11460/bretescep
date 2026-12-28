@@ -4,7 +4,7 @@ $total  = guaranies(Pedidos::total($pedido['productos']));
 $espera = $pedido['estado'] === 'pendiente';
 ?>
     <section class="section-texto">
-        <div class="container mi-cuenta pago"<?= $nuevo ? ' data-vaciar-carrito' : '' ?>>
+        <div class="container mi-cuenta pago">
             <a href="mis-pedidos.php" class="producto-volver"><i class="fas fa-arrow-left"></i> Mis pedidos</a>
             <h1><?= $nuevo ? '¡Listo! Tomamos tu pedido' : 'Pedido N.º ' . (int) $pedido['id'] ?></h1>
             <?php if ($aviso): ?><p class="cuenta-aviso<?= $aviso['tipo'] === 'error' ? ' mal' : '' ?>" role="status"<?= $aviso['tipo'] === 'error' ? '' : ' data-notificar="¡Listo!"' ?>><?= e($aviso['texto']) ?></p><?php endif; ?>

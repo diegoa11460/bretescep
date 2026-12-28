@@ -1,3 +1,8 @@
+// Cerró sesión o borró su cuenta: el carrito no queda para quien use después este navegador
+if (document.body.hasAttribute('data-vaciar-carrito')) {
+    try { localStorage.removeItem('carrito'); } catch (e) { /* sin almacenamiento */ }
+}
+
 // Mostrar u ocultar la contraseña
 document.querySelectorAll('.btn-toggle-pass').forEach(function (btn) {
     btn.addEventListener('click', function () {

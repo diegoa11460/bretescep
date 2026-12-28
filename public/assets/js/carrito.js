@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // ================================================================
     // ===== CARRITO DE LA TIENDA
     // ================================================================
-    // Se guarda en el navegador para que no se pierda al cambiar de página. Ya confirmado el pedido, se vacía
+    // Se guarda en el navegador para que no se pierda al cambiar de página. Se vacía al confirmar el pedido y al cerrar sesión (login.js)
     if (document.querySelector('[data-vaciar-carrito]')) {
         try { localStorage.removeItem('carrito'); } catch (e) { /* sin almacenamiento */ }
     }
@@ -52,7 +52,12 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
+        // En "Finalizar compra", el resumen tiene que coincidir siempre con el carrito
+        const enCompra = document.getElementById('compra');
+        let resumen = null;
+
         function abrirCarrito() {
+            resumen = JSON.stringify(carrito);
             carritoPanel.classList.add('open');
             carritoOverlayEl.classList.add('open');
             document.body.style.overflow = 'hidden';
@@ -64,6 +69,16 @@ document.addEventListener('DOMContentLoaded', function () {
             carritoOverlayEl.classList.remove('open');
             document.body.style.overflow = '';
             if (carritoBtn) carritoBtn.focus();
+            if (enCompra && carrito.length && JSON.stringify(carrito) !== resumen) carritoProductos.form.submit();
+        }
+
+        // Quedó vacío: también se descarta la compra que estaba a medio confirmar
+        function descartarCompra() {
+            if (!('pendiente' in carritoPanel.dataset)) return;
+            delete carritoPanel.dataset.pendiente;
+            fetch('comprar.php', { method: 'POST', body: new URLSearchParams({ productos: '[]' }), keepalive: true }).finally(function () {
+                if (enCompra) location.replace('tienda.php');
+            });
         }
 
         document.addEventListener('keydown', function (e) {
@@ -170,6 +185,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const total = carrito.reduce(function (s, i) { return s + i.cantidad; }, 0);
             if (carritoBadge) carritoBadge.textContent = total;
             carritoTotalEl.textContent = total ? total + (total === 1 ? ' producto' : ' productos') : '';
+            // Sin sesión iniciada no hay formulario: en su lugar está el botón para entrar
+            if (carritoProductos) carritoProductos.value = JSON.stringify(carrito);
 
             if (carrito.length === 0) {
                 carritoItemsEl.innerHTML = '';
@@ -205,9 +222,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 carritoItemsEl.appendChild(div);
             });
 
-            // Sin sesión iniciada no hay formulario: en su lugar está el botón para entrar
-            if (carritoProductos) carritoProductos.value = JSON.stringify(carrito);
-
             const monto = carrito.reduce(function (s, i) { return s + precioDe(i) * i.cantidad; }, 0);
             totalEl.querySelector('strong').textContent = guaranies(monto);
         }
@@ -229,11 +243,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (carrito[i].cantidad <= 0) carrito.splice(i, 1);
                 renderCarrito();
                 enfocar(i, 0);
+                if (!carrito.length) descartarCompra();
             },
             eliminar: function (i) {
                 carrito.splice(i, 1);
                 renderCarrito();
                 enfocar(i, 2);
+                if (!carrito.length) descartarCompra();
             }
         };
         carritoItemsEl.addEventListener('click', function (e) {
@@ -245,6 +261,8 @@ document.addEventListener('DOMContentLoaded', function () {
             carritoLimpiar.addEventListener('click', function () {
                 carrito = [];
                 renderCarrito();
+                carritoCerrar.focus();
+                descartarCompra();
             });
         }
 
@@ -280,7 +298,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const avisos = [];
             carrito = carrito.filter(function (i) {
                 const quedan = maximo(i.nombre);
-                if (precioDe(i) === null) return false;
+                if (precioDe(i) === null) {
+                    avisos.push(i.nombre + ' ya no está en la tienda. Lo sacamos de tu carrito.');
+                    return false;
+                }
                 if (quedan === 0) {
                     avisos.push('Se terminó el stock de ' + i.nombre + '. Lo sacamos de tu carrito.');
                     return false;
@@ -295,6 +316,14 @@ document.addEventListener('DOMContentLoaded', function () {
             avisoEl.hidden = avisos.length === 0;
             renderCarrito();
         }
+
+        // Cambió en otra pestaña, o volvió con "Atrás" a una página ya abierta: vale lo último guardado
+        function ponerseAlDia() {
+            carrito = leerCarrito().filter(function (i) { return precios && precioDe(i) !== null; });
+            if (precios) renderCarrito();
+        }
+        window.addEventListener('storage', function (e) { if (e.key === 'carrito' || e.key === null) ponerseAlDia(); });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) ponerseAlDia(); });
 
         // Vuelve de iniciar sesión para comprar
         if (location.hash === '#mi-pedido') {

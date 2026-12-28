@@ -28,6 +28,12 @@ function asset(string $ruta): string
     return 'assets/' . $ruta . '?v=' . filemtime(BASE_PATH . '/public/assets/' . $ruta);
 }
 
+/** Si aceptó las cookies del mapa de Google. La elección la guarda assets/js/cookies.js. */
+function acepta_mapa(): bool
+{
+    return ($_COOKIE['cookies_elegidas'] ?? '') === 'todas';
+}
+
 /** Dato del sitio editable desde el panel, sin escapar: usar con e(). */
 function ajuste(string $clave): string
 {

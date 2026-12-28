@@ -1,5 +1,5 @@
 <?php
-/** Lista de cuentas, cambio de rol y borrado. Solo administradores. */
+/** Lista de cuentas, cambio de rol, contraseña temporal para quien olvidó la suya y borrado. Solo administradores. */
 require __DIR__ . '/../../app/bootstrap.php';
 $pdo = Auth::exigirAdmin();
 
@@ -9,16 +9,28 @@ $buscar = is_string($_GET['buscar'] ?? null) ? mb_substr(trim(mb_scrub($_GET['bu
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id  = (int) campo('id');
     $rol = campo('rol');
-    $eliminar = campo('accion') === 'eliminar';
-    if (!csrf_valido() || (!$eliminar && !isset($roles[$rol]))) {
+    $eliminar  = campo('accion') === 'eliminar';
+    $dar_clave = campo('accion') === 'clave';
+    if (!csrf_valido() || (!$eliminar && !$dar_clave && !isset($roles[$rol]))) {
         avisar('No se pudo guardar el cambio. Intentá de nuevo.', 'error');
     } elseif ($id === (int) $_SESSION['usuario_id']) {
         // Así siempre queda al menos un administrador
-        avisar($eliminar ? 'No podés eliminar tu propia cuenta.' : 'No podés cambiar tu propio rol.', 'error');
+        avisar($eliminar ? 'No podés eliminar tu propia cuenta.' : ($dar_clave ? 'Tu contraseña se cambia desde Mi cuenta.' : 'No podés cambiar tu propio rol.'), 'error');
     } elseif ($eliminar) {
         // Sus pedidos y consultas quedan, sin la cuenta (ON DELETE SET NULL)
         $pdo->prepare('DELETE FROM usuarios WHERE id = ?')->execute([$id]);
         avisar('Cuenta eliminada.');
+    } elseif ($dar_clave) {
+        $stmt = $pdo->prepare('SELECT nombre, usuario FROM usuarios WHERE id = ?');
+        $stmt->execute([$id]);
+        $cuenta = $stmt->fetch();
+        $clave  = $cuenta ? (new Auth($pdo))->restablecer($id) : null;
+        if ($clave === null) {
+            avisar($cuenta ? 'Esa cuenta entra con Google: no tiene contraseña.' : 'Esa cuenta ya no existe.', 'error');
+        } else {
+            // No se guarda en ningún lado: se muestra una vez en la lista
+            $_SESSION['cuenta_nueva'] = $cuenta + ['clave' => $clave, 'olvido' => true];
+        }
     } else {
         $pdo->prepare('UPDATE usuarios SET rol = ? WHERE id = ?')->execute([$rol, $id]);
         avisar('Rol actualizado.');
@@ -27,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT id, nombre, email, usuario, rol, fecha_registro FROM usuarios
+    "SELECT id, nombre, email, usuario, rol, fecha_registro, password <> '' AS con_clave FROM usuarios
      WHERE LOCATE(?, CONCAT_WS(' ', nombre, email, usuario)) > 0
      ORDER BY FIELD(rol, 'admin', 'editor', 'cliente'), nombre LIMIT 200"
 );

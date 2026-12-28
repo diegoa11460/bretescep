@@ -3,7 +3,8 @@
 require __DIR__ . '/../app/bootstrap.php';
 
 $google = $_SESSION['google_unir'] ?? null;
-if (!$google) {
+if (!$google || ($google['hora'] ?? 0) < time() - 600) {
+    unset($_SESSION['google_unir']);
     redirigir('login.php');
 }
 

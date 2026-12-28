@@ -13,7 +13,8 @@
     <link rel="stylesheet" href="<?= asset('css/login.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/clave.css') ?>">
 </head>
-<body>
+<?php /* En una compu compartida, el que sigue no tiene que ver lo que eligió el anterior */ ?>
+<body<?= isset($_GET['logout']) || ($_GET['cuenta'] ?? '') === 'borrada' ? ' data-vaciar-carrito' : '' ?>>
 
     <a href="index.php" class="btn-back-external" title="Volver a la página principal">
         <i class="fas fa-arrow-left"></i> Volver al Inicio
@@ -122,6 +123,7 @@
                             <button type="submit" class="btn-submit">
                                 <i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN
                             </button>
+                            <p class="olvido"><a href="<?= e(enlace_whatsapp('Hola, olvidé la contraseña de mi cuenta en la página.')) ?>" target="_blank" rel="noopener">¿Olvidaste tu contraseña? Escribinos</a></p>
                         </form>
 
                         <div class="divider-google"><span>o continuar con</span></div>

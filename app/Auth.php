@@ -183,13 +183,31 @@ class Auth
         if ($this->existe($email, $usuario)) {
             return null;
         }
+        $clave = self::claveTemporal();
+        $this->insertar($nombre, $email, $usuario, $clave, $rol, true);
+        return $clave;
+    }
+
+    /**
+     * Para quien olvidó la suya: pone una contraseña temporal, que tiene que cambiar al entrar, y cierra sus sesiones.
+     * Devuelve la contraseña, o null si la cuenta no tiene: entra solo con Google.
+     */
+    public function restablecer(int $id): ?string
+    {
+        $clave = self::claveTemporal();
+        $stmt  = $this->pdo->prepare("UPDATE usuarios SET password = ?, cambiar_clave = 1 WHERE id = ? AND password <> ''");
+        $stmt->execute([Clave::proteger($clave), $id]);
+        return $stmt->rowCount() === 1 ? $clave : null;
+    }
+
+    private static function claveTemporal(): string
+    {
         // Sin caracteres que se confunden al dictarla, como 0 y O
         $letras = 'abcdefghjkmnpqrstuvwxyz23456789';
         $clave  = '';
         for ($i = 0; $i < 12; $i++) {
             $clave .= $letras[random_int(0, strlen($letras) - 1)];
         }
-        $this->insertar($nombre, $email, $usuario, $clave, $rol, true);
         return $clave;
     }
 

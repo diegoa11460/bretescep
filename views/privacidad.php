@@ -23,15 +23,19 @@
             <h2>Quién más interviene</h2>
             <ul>
                 <li><strong>WhatsApp:</strong> cuando nos consultás por un equipamiento o por un pedido, se abre WhatsApp con el mensaje escrito. Lo que envíes ahí queda sujeto a las reglas de WhatsApp.</li>
-                <li><strong>Google:</strong> si elegís entrar con tu cuenta de Google. También nos da el mapa de Contacto y las letras del sitio.</li>
+                <li><strong>Google:</strong> si elegís entrar con tu cuenta de Google. También nos da las letras del sitio y, si lo aceptás, el mapa de Contacto.</li>
                 <li><strong>Cloudflare:</strong> entrega los íconos del sitio.</li>
                 <li><strong>OpenStreetMap:</strong> nos da el mapa para marcar el lugar de la entrega, solo si lo abrís. Recibe la dirección IP de tu conexión.</li>
                 <li><strong>El servicio donde está alojado el sitio,</strong> que guarda la base de datos.</li>
             </ul>
-            <p>Al cargar el mapa, las letras y los íconos, Google y Cloudflare reciben la dirección IP de tu conexión, como pasa en casi todos los sitios.</p>
+            <p>Al cargar las letras, los íconos y el mapa, si lo aceptás, Google y Cloudflare reciben la dirección IP de tu conexión, como pasa en casi todos los sitios.</p>
 
             <h2>Qué queda en tu navegador</h2>
-            <p>Una cookie que mantiene tu sesión abierta y los productos de tu carrito. No usamos cookies de publicidad ni de seguimiento propias. El mapa de Google puede usar las suyas.</p>
+            <ul id="cookies-detalle">
+                <li><strong>Lo necesario:</strong> una cookie que mantiene tu sesión abierta, otra que recuerda durante seis meses lo que elegiste sobre las cookies, y los productos de tu carrito. Sin eso no podrías entrar ni comprar, por eso está siempre activo.</li>
+                <li><strong>El mapa de Google, solo si lo aceptás:</strong> está en Contacto y Google puede guardar sus propias cookies. Si no lo aceptás, el mapa no se carga y lo demás funciona igual.</li>
+            </ul>
+            <p>No usamos cookies de publicidad ni para seguirte. Podés <button type="button" class="cookies-abrir" data-cookies-abrir>cambiar lo que elegiste</button> cuando quieras.</p>
 
             <h2>Cómo cuidamos tus datos</h2>
             <ul>
@@ -42,7 +46,7 @@
             </ul>
 
             <h2>Tus derechos</h2>
-            <p>Si tenés cuenta, en <a href="mi-cuenta.php">Mi cuenta</a> podés ver y corregir tus datos, o borrar la cuenta. Tus pedidos quedan en la empresa, sin la cuenta, hasta que nos pidas borrarlos.</p>
+            <p>Si tenés cuenta, en <a href="mi-cuenta.php">Mi cuenta</a> podés ver y corregir tus datos, o borrar la cuenta. Tus pedidos, presupuestos y consultas quedan en la empresa, sin la cuenta, hasta que nos pidas borrarlos.</p>
             <p>También podés pedirnos ver los datos que tenemos de vos, corregirlos o borrarlos. Los guardamos mientras hagan falta para atenderte o hasta que nos pidas que los borremos.</p>
             <p>Escribinos por <a href="<?= e(enlace_whatsapp('Hola, quiero hacer un pedido sobre mis datos personales.')) ?>" target="_blank">WhatsApp</a> o llamanos al <a href="tel:+<?= whatsapp() ?>"><?= e(ajuste('telefono')) ?></a>. Podemos pedirte algún dato para confirmar que sos vos.</p>
 

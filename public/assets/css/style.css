@@ -945,6 +945,7 @@ ul { list-style: none; }
 .contact-item a { display: inline-block; padding: 8px 0; margin: -8px 0; color: var(--verde); font-weight: 700; font-size: 1rem; }
 .contact-item span { font-size: 0.95rem; color: #444; }
 .mapa-container { border-radius: 10px; overflow: hidden; }
+.mapa-container iframe { display: block; width: 100%; border: 0; border-radius: 10px; }
 
 .contacto-form {
     background: var(--blanco);
@@ -1719,6 +1720,7 @@ footer { background: var(--oscuro); color: rgba(255,255,255,0.8); }
 .cuenta-bloque details[open] summary::after { transform: rotate(180deg); }
 .cuenta-bloque details > p { margin-top: 14px; line-height: 1.6; }
 .cuenta-bloque details > .form-group, .cuenta-bloque details > .btn { margin-top: 20px; }
+.cuenta-bloque .casilla-datos { margin: 16px 0 18px; }
 @media (max-width: 600px) { .cuenta-bloque { padding: 22px 18px; } .cuenta-bloque .btn { width: 100%; } }
 
 /* Mis pedidos: cancelar, en dos pasos */

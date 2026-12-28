@@ -4,10 +4,15 @@ $recuperar = Auth::autenticado() ? ($_SESSION['carrito'] ?? null) : null;
 if ($recuperar) {
     unset($_SESSION['carrito']);
 }
+// Pedido confirmado: se vacía en la próxima página que se abra, sea cual sea
+$vaciar = !empty($_SESSION['vaciar_carrito']);
+unset($_SESSION['vaciar_carrito']);
+// Pasó por "Finalizar compra" y todavía no confirmó: si vacía el carrito, esa compra también se descarta
+$pendiente = Auth::autenticado() && !empty($_SESSION['compra']);
 ?>
 <!-- PANEL CARRITO: solo lo que se vende en la Tienda -->
 <div class="carrito-overlay" id="carrito-overlay"></div>
-<div class="carrito-panel" id="carrito-panel" role="dialog" aria-label="Mi pedido" data-precios="<?= e(json_encode(Catalogo::precios() ?: null, JSON_FORCE_OBJECT)) ?>" data-stock="<?= e(json_encode(Catalogo::stock(), JSON_FORCE_OBJECT)) ?>"<?= $recuperar ? ' data-recuperar="' . e(json_encode($recuperar)) . '"' : '' ?>>
+<div class="carrito-panel" id="carrito-panel" role="dialog" aria-label="Mi pedido" data-precios="<?= e(json_encode(Catalogo::precios() ?: null, JSON_FORCE_OBJECT)) ?>" data-stock="<?= e(json_encode(Catalogo::stock(), JSON_FORCE_OBJECT)) ?>"<?= $recuperar ? ' data-recuperar="' . e(json_encode($recuperar)) . '"' : '' ?><?= $vaciar ? ' data-vaciar-carrito' : '' ?><?= $pendiente ? ' data-pendiente' : '' ?>>
     <div class="carrito-panel-header">
         <h2>Mi pedido <span id="carrito-total-num"></span></h2>
         <button class="carrito-cerrar" id="carrito-cerrar" type="button" aria-label="Cerrar"><i class="fas fa-times"></i></button>

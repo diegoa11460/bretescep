@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
     <link rel="stylesheet" href="<?= asset('css/notificar.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/cookies.css') ?>">
     <?php foreach ($css ?? [] as $archivo): ?>
     <link rel="stylesheet" href="<?= asset('css/' . $archivo) ?>">
     <?php endforeach; ?>
@@ -28,6 +29,7 @@
 
     <a href="#contenido" class="saltar">Saltar al contenido</a>
 
+<?php vista('partials/cookies'); ?>
     <!-- Botón flotante WhatsApp -->
     <a href="https://wa.me/<?= whatsapp() ?>?text=Hola,%20me%20interesa%20recibir%20información%20sobre%20sus%20equipos." 
    class="whatsapp-float" target="_blank" aria-label="Contactar por WhatsApp">

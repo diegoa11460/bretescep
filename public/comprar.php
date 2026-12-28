@@ -55,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($id) {
                 unset($_SESSION['compra']);
                 $_SESSION['pedido_nuevo'] = $id;
+                $_SESSION['vaciar_carrito'] = true;
                 // La próxima compra ya tiene el teléfono puesto
                 if (($_SESSION['usuario_telefono'] ?? '') === '') {
                     Cuenta::recordarTelefono($pdo, (int) $_SESSION['usuario_id'], $datos['telefono']);

@@ -55,7 +55,7 @@ Las **notificaciones** ("Agregado al carrito", "Cambios guardados") están en `a
 
 ## Crear el primer administrador
 
-Las demás cuentas se crean desde el panel, en Usuarios, con el rol que corresponda. Quien se registra en el sitio siempre queda como cliente.
+Las demás cuentas se crean desde el panel, en Usuarios, con el rol que corresponda. Quien se registra en el sitio siempre queda como cliente. Si alguien olvida su contraseña, ahí mismo se le da una temporal (el botón de la llave), que tiene que cambiar al entrar.
 
 1. Registrá la cuenta en el sitio.
 2. Ejecutá `C:\xampp\php\php.exe bin\hacer-admin.php correo@ejemplo.com`.
@@ -82,6 +82,7 @@ Las fotos subidas desde el panel quedan en `public/assets/img/` del hosting (`pr
 - **Inicio de sesión:** 10 intentos fallidos desde una conexión lo bloquean 15 minutos.
 - **Formularios:** desde una misma conexión se aceptan 10 cuentas, 10 consultas y 10 presupuestos por hora (`app/Limite.php`). Pasado ese límite, el presupuesto igual sigue en WhatsApp, pero no queda en el panel.
 - **Navegador:** `app/bootstrap.php` manda los avisos de seguridad. El navegador solo ejecuta el código de `assets/js/`: un `<script>` o un `onclick` dentro del HTML no funcionan, y lo que se cargue de otro sitio hay que sumarlo a esa lista.
+- **Cookies:** el aviso (`views/partials/cookies.php`, `cookies.js`) deja elegir. Lo único optativo es el mapa de Google de Contacto, que se carga solo si `acepta_mapa()`. Si se agrega algo de otro sitio que use cookies, hay que sumarlo al aviso y a `views/privacidad.php`.
 - **Compras:** los precios y el stock se controlan en el servidor, y cada persona ve solo sus pedidos.
 
 ## Acceso con Google
@@ -90,5 +91,7 @@ Sirve para registrarse y para iniciar sesión. En [Google Cloud](https://console
 
 - En XAMPP: `http://localhost/bretescep/google-callback.php`. Hay que abrir el sitio con `localhost`, no con `127.0.0.1`.
 - En el hosting: `https://` + el dominio + `/google-callback.php`.
+
+Cada ingreso vale una sola vez y vence a los 10 minutos, y lleva una comprobación (PKCE) para que un código robado no sirva. El token de Google se usa para leer el nombre y el correo, y se descarta: no se guarda en la sesión, en la base ni en los registros.
 
 Si el correo de Google ya tenía una cuenta con contraseña, se pide esa contraseña una vez para unirlas (`unir-google.php`). Así, quien se haya registrado con un correo ajeno no termina compartiendo la cuenta con su dueño.

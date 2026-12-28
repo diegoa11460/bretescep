@@ -20,7 +20,7 @@ document.addEventListener('keydown', e => {
     }
 });
 
-/* ===== Pregunta antes de borrar =====
+/* ===== Pregunta antes de borrar, o de dar una contraseña nueva =====
    Los botones de borrar son type="button": sin este archivo no hacen nada, en vez de borrar sin preguntar. */
 const pregunta = document.createElement('dialog');
 pregunta.className = 'pregunta';
@@ -37,6 +37,9 @@ document.addEventListener('click', e => {
     boton.closest('.mas')?.removeAttribute('open');
     pregunta.querySelector('h2').textContent = boton.dataset.pregunta;
     pregunta.querySelector('p').textContent = boton.dataset.detalle || 'No se puede deshacer.';
+    const seguir = pregunta.querySelector('[value=si]');
+    seguir.textContent = boton.dataset.boton || 'Eliminar';
+    seguir.className = boton.dataset.boton ? 'boton' : 'boton-peligro';
     pregunta.returnValue = 'no';
     pregunta.showModal();
 });

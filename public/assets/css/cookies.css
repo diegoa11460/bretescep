@@ -1,0 +1,54 @@
+/* Aviso de cookies: tarjeta en el celular y barra a lo ancho en la compu, para no tapar los botones de la portada */
+.cookies { position: fixed; left: 20px; bottom: 20px; z-index: 2001; width: min(430px, calc(100vw - 40px)); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 22px; border-radius: 14px; border-top: 4px solid var(--amarillo); background: var(--blanco); color: #333; font-size: 0.95rem; line-height: 1.5; box-shadow: 0 14px 44px rgba(0,0,0,0.28); transition: opacity 0.3s ease, transform 0.35s var(--salida); }
+.cookies[hidden], .cookies [hidden] { display: none; }
+@starting-style { .cookies { opacity: 0; transform: translateY(24px); } }
+.cookies h2 { margin-bottom: 6px; color: var(--verde-oscuro); font-size: 1.15rem; }
+.cookies h2:focus { outline: none; }
+.cookies a { color: var(--verde); font-weight: 700; text-decoration: underline; }
+.cookies :focus-visible { outline-color: var(--verde); }
+
+.cookies-opciones { margin-top: 14px; border-top: 1px solid var(--borde); }
+.cookies-opciones > p { padding-top: 12px; font-size: 0.88rem; }
+.cookies-opcion { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde); font-size: 0.88rem; cursor: pointer; }
+.cookies-opcion:has(:disabled) { cursor: default; }
+.cookies-opcion input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--verde); }
+.cookies-opcion strong { display: block; color: var(--oscuro); font-size: 0.95rem; }
+.cookies-opcion em { margin-left: 6px; color: var(--gris); font-size: 0.82rem; font-style: normal; font-weight: 400; }
+
+/* Aceptar y rechazar pesan lo mismo: ninguno está escondido */
+.cookies-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.cookies-botones button { min-height: 46px; padding: 8px 12px; border: 2px solid var(--verde); border-radius: 6px; background: var(--verde); color: var(--blanco); font: 700 0.9rem 'Montserrat', sans-serif; cursor: pointer; transition: background var(--transicion), color var(--transicion), transform 0.16s var(--salida); }
+.cookies-botones button:active { transform: scale(0.97); }
+.cookies-botones .cookies-guardar { grid-column: 1 / -1; background: var(--blanco); color: var(--verde-oscuro); }
+.cookies-botones .cookies-ver { grid-column: 1 / -1; min-height: 44px; border: 0; background: none; color: var(--verde-oscuro); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+    .cookies-si:hover, .cookies-no:hover { background: var(--verde-oscuro); }
+    .cookies-guardar:hover { background: var(--gris-claro); }
+}
+@media (min-width: 960px) {
+    .cookies { display: grid; grid-template-columns: 1fr auto; column-gap: 40px; align-items: center; inset: auto 0 0; width: auto; padding: 16px max(20px, calc((100vw - 1180px) / 2 + 20px)) 18px; border-radius: 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.22); }
+    .cookies h2 { margin-bottom: 2px; }
+    .cookies-botones { display: flex; align-items: center; grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+    .cookies-botones button { padding: 8px 18px; white-space: nowrap; }
+    .cookies-botones .cookies-ver { order: -1; }
+    .cookies-opciones { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; grid-column: 1 / -1; }
+    .cookies-opcion { border-bottom: 0; }
+    .cookies-opciones > p { grid-column: 1 / -1; padding-top: 0; }
+}
+@media (max-width: 600px) { .cookies { left: 10px; right: 10px; bottom: 10px; width: auto; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .cookies { transition: opacity 0.2s ease; transform: none; } }
+
+/* Para volver a elegir, desde el pie y desde Privacidad */
+.cookies-abrir { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+footer .cookies-abrir { color: var(--blanco); }
+.texto-legal .cookies-abrir { color: var(--verde); font-weight: 700; }
+
+/* Contacto, sin aceptar el mapa de Google */
+.mapa-aviso { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 220px; padding: 20px; border: 1px solid var(--borde); border-radius: 10px; background: var(--gris-claro); text-align: center; }
+.mapa-aviso > i { color: var(--verde); font-size: 1.6rem; }
+.mapa-aviso p { max-width: 38ch; font-size: 0.92rem; line-height: 1.45; }
+.mapa-aviso div { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; }
+.mapa-aviso button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 6px; background: var(--verde); color: var(--blanco); font: 700 0.9rem 'Montserrat', sans-serif; cursor: pointer; transition: background var(--transicion), transform 0.16s var(--salida); }
+.mapa-aviso button:active { transform: scale(0.97); }
+.mapa-aviso a { padding: 10px 0; color: var(--verde); font-weight: 700; text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .mapa-aviso button:hover { background: var(--verde-oscuro); } }

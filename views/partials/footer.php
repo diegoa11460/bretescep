@@ -29,7 +29,7 @@
         <div class="footer-bottom">
             <div class="footer-bottom-inner">
                 <img src="assets/img/marca/paraguay.png" alt="Paraguay" class="footer-flag-small" loading="lazy">
-                <p>&copy; <?php echo date("Y"); ?> <strong>BRETES Y CEPOS PARAGUAY</strong> — Todos los derechos reservados. Potenciando el campo paraguayo. <a href="condiciones.php">Condiciones de compra</a> · <a href="privacidad.php">Privacidad y seguridad</a></p>
+                <p>&copy; <?php echo date("Y"); ?> <strong>BRETES Y CEPOS PARAGUAY</strong> — Todos los derechos reservados. Potenciando el campo paraguayo. <a href="condiciones.php">Condiciones de compra</a> · <a href="privacidad.php">Privacidad y seguridad</a> · <button type="button" class="cookies-abrir" data-cookies-abrir>Cookies</button></p>
             </div>
         </div>
     </footer>

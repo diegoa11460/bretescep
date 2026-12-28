@@ -14,10 +14,9 @@ function fallar(): void
     redirigir('login.php?error=google');
 }
 
-// Desde Mi cuenta: ya inició sesión y vuelve a pasar por Google antes de un cambio delicado
+// Desde Mi cuenta: ya inició sesión y vuelve a pasar por Google antes de borrar su cuenta
 if (!isset($_GET['code']) && !isset($_GET['error'])) {
-    $para = $_GET['confirmar'] ?? '';
-    $_SESSION['google_confirmar'] = Auth::autenticado() && in_array($para, ['clave', 'borrar'], true) ? $para : '';
+    $_SESSION['google_confirmar'] = Auth::autenticado() && ($_GET['confirmar'] ?? '') === 'borrar' ? 'borrar' : '';
 }
 
 $google = config('google');
@@ -32,22 +31,26 @@ if (isset($_GET['error'])) {
 }
 
 if (!isset($_GET['code'])) {
-    $_SESSION['google_state'] = bin2hex(random_bytes(32));
+    // El verificador queda acá y a Google va solo su huella: un código robado no sirve sin él (PKCE)
+    $ida = ['state' => bin2hex(random_bytes(32)), 'verificador' => bin2hex(random_bytes(32)), 'hora' => time()];
+    $_SESSION['google_ida'] = $ida;
     redirigir('https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query([
         'client_id'     => $google['client_id'],
         'redirect_uri'  => $google['redirect_uri'],
         'response_type' => 'code',
         'scope'         => 'email profile',
         'access_type'   => 'online',
-        'state'         => $_SESSION['google_state'],
+        'state'         => $ida['state'],
+        'code_challenge'        => rtrim(strtr(base64_encode(hash('sha256', $ida['verificador'], true)), '+/', '-_'), '='),
+        'code_challenge_method' => 'S256',
     ] + ($_SESSION['google_confirmar'] ? ['prompt' => 'select_account'] : [])));
 }
 
-// La respuesta debe corresponder a un acceso iniciado en esta misma sesión
-$esperado = $_SESSION['google_state'] ?? '';
-unset($_SESSION['google_state']);
+// La respuesta debe corresponder a un acceso iniciado en esta misma sesión, hace menos de 10 minutos, y sirve una sola vez
+$ida = $_SESSION['google_ida'] ?? null;
+unset($_SESSION['google_ida']);
 $recibido = $_GET['state'] ?? '';
-if ($esperado === '' || !is_string($recibido) || !hash_equals($esperado, $recibido)) {
+if (!$ida || $ida['hora'] < time() - 600 || !is_string($recibido) || !hash_equals($ida['state'], $recibido)) {
     fallar();
 }
 
@@ -65,6 +68,7 @@ function pedir_json(string $url, array $opciones): array
     return is_array($datos) ? $datos : [];
 }
 
+// El token de Google se usa una vez, para leer el nombre y el correo, y se descarta: no se guarda en ningún lado
 $token = pedir_json('https://oauth2.googleapis.com/token', [
     CURLOPT_POST       => true,
     CURLOPT_POSTFIELDS => http_build_query([
@@ -73,6 +77,7 @@ $token = pedir_json('https://oauth2.googleapis.com/token', [
         'client_secret' => $google['client_secret'],
         'redirect_uri'  => $google['redirect_uri'],
         'grant_type'    => 'authorization_code',
+        'code_verifier' => $ida['verificador'],
     ]),
 ]);
 if (empty($token['access_token'])) {
@@ -82,6 +87,7 @@ if (empty($token['access_token'])) {
 $perfil = pedir_json('https://www.googleapis.com/oauth2/v2/userinfo', [
     CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token['access_token']],
 ]);
+unset($token);
 if (empty($perfil['id']) || empty($perfil['email']) || empty($perfil['verified_email'])) {
     fallar();
 }
@@ -106,7 +112,7 @@ try {
 }
 if (!$entro) {
     // Ese correo ya tiene una cuenta: se pide su contraseña antes de unirlas
-    $_SESSION['google_unir'] = ['id' => $perfil['id'], 'email' => $perfil['email']];
+    $_SESSION['google_unir'] = ['id' => $perfil['id'], 'email' => $perfil['email'], 'hora' => time()];
     redirigir('unir-google.php');
 }
 redirigir(Auth::destino());

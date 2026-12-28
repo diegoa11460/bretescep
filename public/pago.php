@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Recién confirmado: el carrito ya se puede vaciar
+// Recién confirmado
 $nuevo = ($_SESSION['pedido_nuevo'] ?? null) === $id;
 unset($_SESSION['pedido_nuevo']);
 $aviso = $_SESSION['aviso'] ?? null;

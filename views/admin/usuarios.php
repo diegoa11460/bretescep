@@ -1,7 +1,12 @@
         <?php if ($nueva): ?>
         <div class="cuenta-nueva" role="status">
+            <?php if (!empty($nueva['olvido'])): ?>
+            <h2>Contraseña nueva para <?= e($nueva['nombre']) ?></h2>
+            <p>Pasale estos datos. La contraseña no se vuelve a mostrar: al entrar, va a elegir la suya. La anterior ya no sirve.</p>
+            <?php else: ?>
             <h2>Cuenta creada para <?= e($nueva['nombre']) ?></h2>
             <p>Pasale estos datos. La contraseña no se vuelve a mostrar.</p>
+            <?php endif; ?>
             <dl>
                 <dt>Usuario</dt><dd><?= e($nueva['usuario']) ?></dd>
                 <dt>Contraseña temporal</dt><dd><?= e($nueva['clave']) ?></dd>
@@ -52,6 +57,11 @@
                         <?php endforeach; ?>
                     </select>
                     <button type="submit" class="boton">Guardar</button>
+                    <?php if ($u['con_clave']): ?>
+                    <button type="button" name="accion" value="clave" class="boton-icono clave" aria-label="Dar una contraseña nueva a <?= e($u['nombre']) ?>" title="Dar contraseña nueva" data-pregunta="<?= e('¿Darle una contraseña nueva a ' . $u['nombre'] . '?') ?>" data-detalle="Es para quien olvidó la suya. Confirmá antes que sea la persona, por ejemplo preguntándole por un pedido. La que tiene ahora deja de servir." data-boton="Dar contraseña"><i class="fas fa-key"></i></button>
+                    <?php else: ?>
+                    <span class="boton-icono clave sin-clave" role="img" aria-label="Entra con Google: no tiene contraseña" title="Entra con Google: no tiene contraseña"><i class="fab fa-google"></i></span>
+                    <?php endif; ?>
                     <button type="button" name="accion" value="eliminar" class="boton-icono" aria-label="Eliminar la cuenta de <?= e($u['nombre']) ?>" title="Eliminar cuenta" data-pregunta="<?= e('¿Eliminar la cuenta de ' . $u['nombre'] . '?') ?>" data-detalle="Sus pedidos y consultas no se borran: eliminalos en sus secciones. No se puede deshacer."><i class="fas fa-trash"></i></button>
                 </form>
                 <?php endif; ?>

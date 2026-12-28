@@ -47,13 +47,21 @@
                     </div>
                 </div>
 
-                <!-- Mapa embed -->
-                <div class="mapa-container">
-                   <iframe 
-    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3607.5!2d-57.2473354!3d-25.9637583!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x945bf50d61043b81%3A0x89990b67ba697caa!2sBretes%20Y%20Cepos%20PARAGUAY!5e0!3m2!1ses-419!2spy!4v1700000000002" 
-    width="100%" height="220" style="border:0;border-radius:10px;" 
-    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-</iframe>
+                <!-- Mapa de Google: usa sus cookies, así que se carga solo si lo aceptaron -->
+                <?php $mapa = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3607.5!2d-57.2473354!3d-25.9637583!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x945bf50d61043b81%3A0x89990b67ba697caa!2sBretes%20Y%20Cepos%20PARAGUAY!5e0!3m2!1ses-419!2spy!4v1700000000002'; ?>
+                <div class="mapa-container" data-mapa="<?= e($mapa) ?>">
+                    <?php if (acepta_mapa()): ?>
+                    <iframe src="<?= e($mapa) ?>" title="Mapa: dónde estamos" height="220" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <?php else: ?>
+                    <div class="mapa-aviso">
+                        <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                        <p>El mapa es de Google, que puede guardar sus cookies en tu navegador. Si lo ves, las aceptás.</p>
+                        <div>
+                            <button type="button" data-cookies-mapa>Ver el mapa</button>
+                            <a href="https://www.google.com/maps/search/?api=1&amp;query=Bretes%20Y%20Cepos%20PARAGUAY%20Quiindy" target="_blank" rel="noopener">Abrir en Google Maps</a>
+                        </div>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 

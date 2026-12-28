@@ -271,6 +271,9 @@ body {
 }
 
 /* Alternador Registro / Login */
+.olvido { margin-top: 10px; text-align: center; font-size: 0.92rem; }
+.olvido a { display: inline-block; padding: 8px 0; color: #057C3E; font-weight: 700; text-decoration: underline; }
+
 .switch-container {
     margin-top: 24px;
     text-align: center;
