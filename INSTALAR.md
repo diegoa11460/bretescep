@@ -1,13 +1,17 @@
 # Cómo instalar el proyecto en tu computadora
 
-Guía para Windows con XAMPP. Lleva unos 15 minutos y no hace falta saber programar.
+Guía para Windows, con **XAMPP** para la página y **MySQL** para la base de datos. No hace falta saber programar.
 
 **Para instalar:** pasos 1 a 6. **Para dejarlo andando:** [probar una compra](#7-probar-una-compra) y [poner el correo](#8-poner-el-correo-que-manda-los-códigos). **Para después:** [cambiar datos](#cambiar-los-datos-del-sitio), [más administradores](#más-administradores-y-contraseñas-olvidadas), [copia de la base](#guardar-una-copia-de-la-base-de-datos) y [actualizar](#actualizar-una-versión-que-ya-tenías).
 
 ## Lo que necesitás
 
 - **XAMPP con PHP 8.2 o más nuevo.** Se baja gratis de <https://www.apachefriends.org/es/>. Instalalo en `C:\xampp`, la carpeta que ya viene puesta.
+- **MySQL 8 o más nuevo.** Se baja gratis de <https://dev.mysql.com/downloads/mysql/>. Al instalarlo te hace elegir una contraseña para el usuario `root`: anotala, se usa en el paso 3.
+- **MySQL Workbench**, el programa para manejar la base: <https://dev.mysql.com/downloads/workbench/>.
 - **El proyecto**, en un archivo ZIP.
+
+¿No querés instalar MySQL? Se puede usar [el que trae XAMPP](#si-usás-la-base-que-trae-xampp).
 
 ## 1. Poner el proyecto en su lugar
 
@@ -28,28 +32,30 @@ C:\xampp\htdocs\bretescep\
 
 > **Error común:** que quede una carpeta dentro de otra, como `bretescep\bretescep\app`. Si te pasó, sacá la de adentro.
 
-## 2. Prender XAMPP
+## 2. Prender Apache
 
-Abrí **XAMPP Control Panel** y tocá **Start** en **Apache** y en **MySQL**. Los dos tienen que ponerse en verde.
+Abrí **XAMPP Control Panel** y tocá **Start** solo en **Apache**. Tiene que ponerse en verde.
+
+MySQL ya se prende solo con Windows. **No toques Start en el MySQL de XAMPP**: los dos usan el mismo puerto y chocan.
 
 ## 3. Crear la configuración
 
 1. Entrá a `C:\xampp\htdocs\bretescep\config`.
 2. Copiá el archivo `config.example.php` y pegalo ahí mismo.
 3. A la copia ponele de nombre `config.local.php`.
-
-Si XAMPP está recién instalado, **no hay que cambiar nada adentro**: ya viene con el usuario `root` y sin contraseña. Si tu MySQL tiene contraseña, abrí el archivo con el Bloc de notas y escribila en `'password' => ''`, entre las comillas.
+4. Abrila con el Bloc de notas y poné **la contraseña de tu MySQL** en `'password' => ''`, entre las comillas. Lo demás dejalo igual.
+5. Guardá.
 
 ## 4. Crear la base de datos
 
 No hay que crearla antes: el archivo la crea sola, con todas sus tablas y los equipamientos de ejemplo.
 
-1. Abrí <http://localhost/phpmyadmin>.
-2. Tocá la pestaña **Importar**, sin elegir ninguna base de la izquierda.
-3. En **Seleccionar archivo**, buscá `C:\xampp\htdocs\bretescep\database\schema.sql`.
-4. Bajá del todo y tocá **Importar** (en algunas versiones dice **Continuar**).
+1. Abrí **MySQL Workbench** y entrá a tu conexión, que se llama **Local instance**. Te pide la contraseña de `root`. Si avisa que la versión no es compatible, tocá **Continue Anyway**.
+2. En el menú, tocá **File > Open SQL Script** y elegí `C:\xampp\htdocs\bretescep\database\schema.sql`.
+3. Tocá el **rayo** ⚡ de arriba del texto, el primero, que ejecuta todo.
+4. A la izquierda, en **Schemas**, tocá las flechitas para actualizar.
 
-A la izquierda tiene que aparecer la base `bretes_cepos`, con 12 tablas. No importes nada más: la carpeta `migraciones` es solo para [actualizar una versión que ya tenías](#actualizar-una-versión-que-ya-tenías).
+Tiene que aparecer la base `bretes_cepos`, con 12 tablas. No importes nada más: la carpeta `migraciones` es solo para [actualizar una versión que ya tenías](#actualizar-una-versión-que-ya-tenías).
 
 ## 5. Abrir la página
 
@@ -60,16 +66,16 @@ Entrá a <http://localhost/bretescep/>. Ya tendría que verse, con 20 equipamien
 El proyecto no trae ninguna cuenta. Quien se registra en la página siempre queda como cliente, así que al primer administrador lo nombrás vos, una sola vez, desde la base de datos:
 
 1. En la página, tocá el ícono de usuario, después **Registrate aquí**, y creá tu cuenta.
-2. Volvé a <http://localhost/phpmyadmin>, elegí la base `bretes_cepos` y abrí la pestaña **SQL**.
-3. Pegá esto, **cambiando el correo por el que usaste** al registrarte, y tocá **Continuar**:
+2. En MySQL Workbench, abrí una hoja nueva con **File > New Query Tab**.
+3. Pegá esto, **cambiando el correo por el que usaste** al registrarte, y tocá el rayo ⚡:
 
 ```sql
-UPDATE usuarios SET rol = 'admin' WHERE email = 'tu-correo@ejemplo.com';
+UPDATE bretes_cepos.usuarios SET rol = 'admin' WHERE email = 'tu-correo@ejemplo.com';
 ```
 
-4. En la página, iniciá sesión con esa cuenta. Vas a ir directo al panel: <http://localhost/bretescep/admin/>.
+   Abajo, en **Output**, tiene que decir "1 row(s) affected". Si dice 0, el correo no es el mismo con el que te registraste, o esa cuenta ya era administradora.
 
-Tiene que decir "1 fila afectada". Si dice 0, el correo no es el mismo con el que te registraste.
+4. En la página, iniciá sesión con esa cuenta. Vas a ir directo al panel: <http://localhost/bretescep/admin/>.
 
 A los demás ya no hace falta nombrarlos así: se hace [desde el panel](#más-administradores-y-contraseñas-olvidadas).
 
@@ -112,10 +118,10 @@ Todo se cambia desde el panel, sin tocar archivos:
 | Gmail que manda los códigos | **Correo** |
 | Tu nombre, tu teléfono y tu contraseña | **Mi cuenta**, abajo a la izquierda |
 
-Con el correo de tu cuenta es distinto: no se cambia desde la página. En <http://localhost/phpmyadmin>, en la base `bretes_cepos`, pestaña **SQL**:
+Con el correo de tu cuenta es distinto: no se cambia desde la página. En MySQL Workbench, en una hoja nueva:
 
 ```sql
-UPDATE usuarios SET email = 'correo-nuevo@ejemplo.com' WHERE email = 'correo-viejo@ejemplo.com';
+UPDATE bretes_cepos.usuarios SET email = 'correo-nuevo@ejemplo.com' WHERE email = 'correo-viejo@ejemplo.com';
 ```
 
 ## Más administradores y contraseñas olvidadas
@@ -130,16 +136,30 @@ Desde el panel, en **Usuarios**:
 
 Ahí están los productos, los pedidos y las cuentas. Las fotos no: están en `public\assets\img`, y los comprobantes de pago en `storage\pagos`.
 
-- **Guardar:** en <http://localhost/phpmyadmin>, elegí `bretes_cepos`, pestaña **Exportar**, y tocá **Exportar** (o **Continuar**). Baja un archivo `.sql`. Tiene datos de personas: no lo subas a internet.
-- **Recuperar, o pasarla a otra computadora:** instalá el proyecto hasta el paso 3. En phpMyAdmin creá una base vacía llamada `bretes_cepos`, entrá en ella y usá **Importar** con ese archivo, en lugar de `schema.sql`. Copiá también las dos carpetas de fotos y comprobantes.
+- **Guardar:** en MySQL Workbench, **Server > Data Export**. Marcá `bretes_cepos`, elegí **Export to Self-Contained File** para que quede en un solo archivo, y tocá **Start Export**. Tiene datos de personas: no lo subas a internet.
+- **Recuperar, o pasarla a otra computadora:** instalá el proyecto hasta el paso 3. En **Server > Data Import**, elegí **Import from Self-Contained File** y buscá ese archivo. En **Default Target Schema** tocá **New**, escribí `bretes_cepos`, y tocá **Start Import**. Reemplaza al paso 4. Copiá también las dos carpetas de fotos y comprobantes.
 
 ## Actualizar una versión que ya tenías
 
 1. Guardá una copia de la base, como se explica arriba.
 2. Reemplazá los archivos del proyecto por los nuevos, **sin borrar** `config\config.local.php`, `public\assets\img` ni `storage`.
-3. En phpMyAdmin, entrá en `bretes_cepos` e importá los archivos de `database\migraciones` que sean más nuevos que tu versión, en orden de número y uno por vez. El último es `013_codigos_clave.sql`.
+3. En MySQL Workbench, hacé doble clic en `bretes_cepos` para que quede en negrita. Después abrí con **File > Open SQL Script** los archivos de `database\migraciones` que sean más nuevos que tu versión, en orden de número y uno por vez, y ejecutá cada uno con el rayo ⚡. El último es `013_codigos_clave.sql`.
 
 El [README](README.md#publicar-en-el-hosting) dice cómo saber cuáles te faltan.
+
+## Si usás la base que trae XAMPP
+
+XAMPP trae la suya, **MariaDB**, que es compatible con MySQL. El proyecto funciona igual con las dos. Cambian estos pasos:
+
+| Paso | Cómo es con XAMPP |
+| --- | --- |
+| 2. Prender | Tocá **Start** en Apache y también en **MySQL** |
+| 3. Configuración | Dejá la contraseña vacía: el `root` de XAMPP no tiene |
+| 4. Base de datos | En <http://localhost/phpmyadmin>, pestaña **Importar**, elegí `schema.sql` y tocá **Importar**, sin elegir ninguna base de la izquierda |
+| 6. Administrador | En phpMyAdmin, pestaña **SQL**, pegá lo mismo y tocá **Continuar** |
+| Copia de la base | En phpMyAdmin, elegí `bretes_cepos` y usá **Exportar**. Para recuperarla, creá la base vacía y usá **Importar** |
+
+Usá una sola de las dos. Si ya tenés MySQL instalado, seguí con ese.
 
 ## Lo que no va a funcionar, y es normal
 
@@ -152,8 +172,10 @@ El [README](README.md#publicar-en-el-hosting) dice cómo saber cuáles te faltan
 | Qué pasa | Qué hacer |
 | --- | --- |
 | Apache no prende | Otro programa usa el puerto 80. En XAMPP, tocá **Netstat** para ver cuál es, cerralo y probá de nuevo |
-| MySQL no prende | Ya tenés otro MySQL instalado, que usa el puerto 3306. Apagalo desde **Servicios** de Windows, o usalo y poné su contraseña en `config.local.php` |
-| "No se pudo conectar con la base de datos" | MySQL está apagado, la contraseña de `config.local.php` no es la correcta, o falta el paso 4 |
+| MySQL está apagado | Abrí **Servicios** de Windows, buscá el que empieza con **MySQL** y tocá **Iniciar** |
+| El MySQL de XAMPP no prende | Es normal si instalaste MySQL aparte: ya ocupa el puerto 3306. No hace falta prenderlo |
+| Workbench dice "Access denied" | La contraseña de `root` no es esa. Es la que elegiste al instalar MySQL |
+| "No se pudo conectar con la base de datos" | MySQL está apagado, la contraseña de `config.local.php` no es la de tu MySQL, o falta el paso 4 |
 | No me deja entrar al panel, o voy al Inicio | Tu cuenta sigue como cliente. Repetí el paso 6, fijándote en el correo, y volvé a iniciar sesión |
 | No llega el código por correo | En el panel, **Correo**, tocá **Probar**: ahí dice qué pasa. Mirá también en Spam |
 | Error 404 o "Not Found" | La carpeta no se llama `bretescep` o quedó una dentro de otra (paso 1) |
