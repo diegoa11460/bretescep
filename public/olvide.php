@@ -16,8 +16,19 @@ if (isset($_GET['otro']) || ($avance && $avance['desde'] < time() - 1800)) {
     unset($_SESSION['olvide']);
     $avance = null;
 }
+// Volvió a tocar "¿Olvidaste tu contraseña?", o eligió por correo: empieza de nuevo. Si ya pidió un código que todavía sirve,
+// puede ir a escribirlo. Si había dejado a medias la contraseña nueva, tiene que volver a comprobar quién es
+$tiene_codigo = false;
+if ($avance && (isset($_GET['inicio']) || isset($_GET['por']) || campo('accion') === 'correo')) {
+    $tiene_codigo = $avance['paso'] === 'codigo' && $avance['desde'] > time() - Recuperar::MINUTOS * 60;
+    if ($avance['paso'] === 'clave') {
+        unset($_SESSION['olvide']);
+    }
+    $avance = null;
+}
 $paso  = $avance['paso'] ?? ($por_correo && (isset($_GET['por']) || $_SERVER['REQUEST_METHOD'] === 'POST') ? 'correo' : 'elegir');
 $error = '';
+$espera = 0;
 $aviso = $_SESSION['aviso'] ?? null;
 unset($_SESSION['aviso']);
 $pdo   = Database::conectar();
@@ -41,14 +52,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($accion === 'correo' || $accion === 'reenviar') {
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $error = 'Escribí el correo de tu cuenta.';
-            } elseif ($accion === 'reenviar' && $avance['enviado'] > time() - 60) {
-                $error = 'Esperá un minuto antes de pedir otro código.';
-            } elseif (!Limite::permite($pdo, 'codigo')) {
-                $error = 'Pediste muchos códigos seguidos. Esperá una hora y probá de nuevo.';
+            } elseif (($espera = Recuperar::espera($pdo, $email)) > 0) {
+                // El texto lo arma la vista, con el tiempo que falta. Si el último código todavía puede servir, va a escribirlo,
+                // pero avisándole que no se le mandó otro
+                if ($accion === 'correo' && ($hace = Recuperar::pedido($pdo, $email)) !== null) {
+                    $_SESSION['olvide'] = ['paso' => 'codigo', 'email' => $email, 'desde' => time() - $hace, 'espera' => true];
+                    redirigir('olvide.php');
+                }
             } elseif (!Recuperar::pedir($pdo, $email)) {
                 $error = 'No pudimos mandar el correo. Probá de nuevo en un rato, o escribinos por WhatsApp.';
             } else {
-                $_SESSION['olvide'] = ['paso' => 'codigo', 'email' => $email, 'enviado' => time(), 'desde' => time()];
+                $_SESSION['olvide'] = ['paso' => 'codigo', 'email' => $email, 'desde' => time()];
                 if ($accion === 'reenviar') {
                     avisar('Pedimos otro código. El anterior ya no sirve.');
                 }
@@ -88,4 +102,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-vista('auth/olvide', compact('paso', 'error', 'aviso', 'datos', 'por_correo') + ['email' => $avance['email'] ?? campo('email')]);
+// Para la cuenta regresiva de "Mandar otro"
+$otro_en = $paso === 'codigo' && $pdo ? Recuperar::falta($pdo, $avance['email']) : 0;
+if (!empty($avance['espera']) && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $espera = $otro_en;
+    unset($_SESSION['olvide']['espera']);
+}
+$sirve = $espera > 0 && $paso === 'codigo' && $pdo && Recuperar::pedido($pdo, $avance['email']) !== null;
+
+vista('auth/olvide', compact('paso', 'error', 'espera', 'otro_en', 'aviso', 'datos', 'por_correo', 'tiene_codigo', 'sirve') + ['email' => $avance['email'] ?? campo('email')]);

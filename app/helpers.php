@@ -99,6 +99,13 @@ function hace(string $fecha, int $minutos): string
     return 'recién';
 }
 
+/** Cuánto falta, en palabras: "45 segundos", "12 minutos", "3 horas". login.js hace lo mismo para la cuenta regresiva. */
+function cuanto_falta(int $segundos): string
+{
+    [$n, $nombre] = $segundos <= 60 ? [$segundos, 'segundo'] : ($segundos <= 3600 ? [(int) ceil($segundos / 60), 'minuto'] : [(int) ceil($segundos / 3600), 'hora']);
+    return "$n $nombre" . ($n === 1 ? '' : 's');
+}
+
 /** Páginas del menú principal: archivo => nombre. */
 function menu(): array
 {

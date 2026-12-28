@@ -16,7 +16,7 @@
 </head>
 <body>
 
-    <a href="<?= $paso === 'correo' ? 'olvide.php' : 'login.php' ?>" class="btn-back-external">
+    <a href="<?= $paso === 'elegir' ? 'login.php' : 'olvide.php?inicio=1' ?>" class="btn-back-external">
         <i class="fas fa-arrow-left"></i> Volver
     </a>
 
@@ -36,6 +36,13 @@
                         </div>
                     <?php endif; ?>
 
+                    <?php if ($espera > 0): ?>
+                        <div class="alert-box espera-box" role="alert">
+                            <i class="fas fa-clock"></i>
+                            <span data-espera><strong><?= $espera <= 60 ? 'Ya pediste un código recién' : 'Pediste muchos códigos' ?>.</strong> Podés pedir otro en <b data-falta="<?= $espera ?>"><?= cuanto_falta($espera) ?></b>.<?= $sirve ? ' Mientras, probá con el último que te llegó.' : ' Si no podés esperar, escribinos por WhatsApp.' ?></span>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if ($paso === 'elegir'): ?>
                     <h1>¿Olvidaste tu contraseña?</h1>
                     <p class="subtitle"><?= $por_correo ? 'Elegí cómo querés recuperarla.' : 'Escribinos y te ayudamos a entrar.' ?></p>
@@ -52,6 +59,9 @@
                             <span><strong>Por WhatsApp</strong> Nos escribís y te damos una contraseña temporal para entrar.</span>
                         </a>
                     </div>
+                    <?php if ($tiene_codigo): ?>
+                    <p class="olvido"><a href="olvide.php">Ya tengo un código</a></p>
+                    <?php endif; ?>
 
                     <?php elseif ($paso === 'correo'): ?>
                     <h1>Recuperar por correo</h1>
@@ -69,7 +79,7 @@
 
                     <?php elseif ($paso === 'codigo'): ?>
                     <h1>Revisá tu correo</h1>
-                    <p class="subtitle">Si <strong class="correo-largo"><?= e($email) ?></strong> tiene una cuenta, le mandamos un código de 6 números. Vence en <?= Recuperar::MINUTOS ?> minutos. Si no lo ves, fijate en Spam.</p>
+                    <p class="subtitle">Si <strong class="correo-largo"><?= e($email) ?></strong> tiene una cuenta, le mandamos un código de 6 números. Sirve por <?= Recuperar::MINUTOS ?> minutos.</p>
 
                     <form action="olvide.php" method="POST">
                         <?= csrf_campo() ?>
@@ -81,14 +91,21 @@
                         <button type="submit" class="btn-submit">CONTINUAR</button>
                     </form>
 
-                    <form action="olvide.php" method="POST" class="switch-container">
-                        <?= csrf_campo() ?>
-                        <input type="hidden" name="accion" value="reenviar">
-                        <span>¿No te llegó?</span>
-                        <button type="submit" class="switch-link enlace-boton">Mandar otro</button>
-                        <span aria-hidden="true">·</span>
-                        <a href="olvide.php?otro=1&amp;por=correo" class="switch-link">Usar otro correo</a>
-                    </form>
+                    <?php /* Sale siempre igual, haya cuenta o no: ayuda a quien se equivocó de correo sin decir quién está registrado */ ?>
+                    <div class="ayuda-codigo">
+                        <h2>¿No te llega el código?</h2>
+                        <ul>
+                            <li>Mirá en <strong>Spam</strong> o en Promociones.</li>
+                            <li>Puede que te hayas registrado con otro correo. <a href="olvide.php?otro=1&amp;por=correo">Usar otro correo</a></li>
+                            <li>Puede que todavía no tengas cuenta. <a href="login.php?modo=registro">Crear cuenta</a></li>
+                            <li>¿No podés entrar a tu correo? <a href="<?= e(enlace_whatsapp('Hola, olvidé la contraseña de mi cuenta en la página y no me llega el código. Mi correo es: ')) ?>" target="_blank" rel="noopener">Pedila por WhatsApp</a></li>
+                        </ul>
+                        <form action="olvide.php" method="POST">
+                            <?= csrf_campo() ?>
+                            <input type="hidden" name="accion" value="reenviar">
+                            <button type="submit" class="enlace-boton"<?= $otro_en ? ' data-otro-en="' . $otro_en . '"' : '' ?>>Mandar otro</button>
+                        </form>
+                    </div>
 
                     <?php else: ?>
                     <h1>Elegí tu contraseña nueva</h1>
@@ -118,7 +135,7 @@
                     </form>
                     <?php endif; ?>
 
-                    <?php if ($paso === 'correo' || $paso === 'codigo'): ?>
+                    <?php if ($paso === 'correo'): ?>
                     <p class="olvido"><a href="<?= e(enlace_whatsapp('Hola, olvidé la contraseña de mi cuenta en la página y no me llega el código. Mi correo es: ')) ?>" target="_blank" rel="noopener">¿No podés entrar a tu correo? Pedila por WhatsApp</a></p>
                     <?php endif; ?>
                 </div>

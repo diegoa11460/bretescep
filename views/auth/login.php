@@ -133,7 +133,7 @@
                             <button type="submit" class="btn-submit">
                                 <i class="fas fa-sign-in-alt"></i> INICIAR SESIÓN
                             </button>
-                            <p class="olvido"><a href="olvide.php">¿Olvidaste tu contraseña?</a></p>
+                            <p class="olvido"><a href="olvide.php?inicio=1">¿Olvidaste tu contraseña?</a></p>
                         </form>
 
                         <div class="divider-google"><span>o continuar con</span></div>

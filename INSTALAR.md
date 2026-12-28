@@ -143,7 +143,7 @@ Ahí están los productos, los pedidos y las cuentas. Las fotos no: están en `p
 
 1. Guardá una copia de la base, como se explica arriba.
 2. Reemplazá los archivos del proyecto por los nuevos, **sin borrar** `config\config.local.php`, `public\assets\img` ni `storage`.
-3. En MySQL Workbench, hacé doble clic en `bretes_cepos` para que quede en negrita. Después abrí con **File > Open SQL Script** los archivos de `database\migraciones` que sean más nuevos que tu versión, en orden de número y uno por vez, y ejecutá cada uno con el rayo ⚡. El último es `013_codigos_clave.sql`.
+3. En MySQL Workbench, hacé doble clic en `bretes_cepos` para que quede en negrita. Después abrí con **File > Open SQL Script** los archivos de `database\migraciones` que sean más nuevos que tu versión, en orden de número y uno por vez, y ejecutá cada uno con el rayo ⚡. El último es `014_codigos_clave_topes.sql`.
 
 El [README](README.md#publicar-en-el-hosting) dice cómo saber cuáles te faltan.
 

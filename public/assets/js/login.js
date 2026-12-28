@@ -80,3 +80,32 @@ document.querySelectorAll('.fuerza').forEach(function (medidor) {
     clave.form.addEventListener('input', revisar);
     revisar();
 });
+
+// Cuenta regresiva para pedir otro código. Las palabras son las mismas que en cuanto_falta(), del servidor
+(function () {
+    const boton = document.querySelector('[data-otro-en]');
+    const aviso = document.querySelector('[data-falta]');
+    if (!boton && !aviso) return;
+    const palabras = function (s) {
+        const [n, nombre] = s <= 60 ? [s, 'segundo'] : s <= 3600 ? [Math.ceil(s / 60), 'minuto'] : [Math.ceil(s / 3600), 'hora'];
+        return n + ' ' + nombre + (n === 1 ? '' : 's');
+    };
+    const texto = boton && boton.textContent;
+    const inicio = Date.now(); // por el reloj: si el celular duerme la página, no se atrasa
+    const quedan = total => Math.max(0, total - Math.floor((Date.now() - inicio) / 1000));
+    const paso = function () {
+        const b = boton ? quedan(Number(boton.dataset.otroEn)) : 0;
+        const a = aviso ? quedan(Number(aviso.dataset.falta)) : 0;
+        if (boton) {
+            boton.disabled = b > 0;
+            boton.textContent = b > 0 ? texto + ' en ' + palabras(b) : texto;
+        }
+        if (aviso) {
+            if (a > 0) aviso.textContent = palabras(a);
+            else aviso.closest('[data-espera]').textContent = 'Ya podés pedir otro código.';
+        }
+        if (a <= 0 && b <= 0) clearInterval(reloj);
+    };
+    const reloj = setInterval(paso, 1000);
+    paso();
+})();
