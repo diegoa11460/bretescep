@@ -1,19 +1,19 @@
 # Claves y configuración propia de cada entorno
-/config/config.local.php
-/config/config.produccion.php
-/storage/correo.php*
+config.local.php
+config.produccion.php
+/sistema/storage/correo.php*
 
 # Registros
-/storage/logs/*
-!/storage/logs/.gitkeep
+/sistema/storage/logs/*
+!/sistema/storage/logs/.gitkeep
 
 # Comprobantes de pago que suben los clientes
-/storage/pagos/*
-!/storage/pagos/.gitkeep
+/sistema/storage/pagos/*
+!/sistema/storage/pagos/.gitkeep
 
 # Copias temporales
-/storage/cache/*
-!/storage/cache/.gitkeep
+/sistema/storage/cache/*
+!/sistema/storage/cache/.gitkeep
 
 # Editor y sistema
 /.vscode/

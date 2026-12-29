@@ -1,0 +1,89 @@
+/* Finalizar compra, pago y seguimiento del pedido */
+
+/* ===== Finalizar compra ===== */
+.compra h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; color: var(--oscuro); margin-bottom: 18px; }
+.compra .cuenta-aviso { max-width: 760px; }
+.compra-grilla { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.compra-grilla .cuenta-bloque { margin-top: 0; min-width: 0; }
+.compra-grilla .cuenta-bloque + .cuenta-bloque { margin-top: 20px; }
+.compra legend { float: left; width: 100%; margin-bottom: 18px; font: 800 1.3rem 'Montserrat', sans-serif; color: var(--oscuro); }
+.compra legend + * { clear: both; }
+.opcion { display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--borde); border-radius: 10px; cursor: pointer; }
+.opcion + .opcion { margin-top: 12px; }
+.opcion:has(:checked) { border-color: var(--verde); background: #f3faf6; }
+.opcion:has(:focus-visible) { outline: 3px solid var(--verde); outline-offset: 2px; }
+.opcion input { flex: none; width: 20px; height: 20px; accent-color: var(--verde); }
+.opcion i { flex: none; width: 26px; text-align: center; font-size: 1.2rem; color: var(--verde); }
+.opcion span { flex: 1; min-width: 0; line-height: 1.4; }
+.opcion strong { display: block; color: var(--oscuro); }
+.opcion small { font-size: 0.9rem; color: var(--gris); }
+.opcion b { flex: none; color: var(--verde-oscuro); }
+.opcion.no-disponible { cursor: default; background: var(--gris-claro); }
+.opcion.no-disponible i { color: var(--gris); }
+.opcion .pronto { padding: 4px 12px; border-radius: 14px; background: var(--amarillo-claro); color: var(--oscuro); font-size: 0.85rem; }
+.compra .form-group small { display: block; margin-top: 6px; font-size: 0.85rem; color: var(--gris); }
+.compra-nota { font-size: 0.9rem; line-height: 1.5; color: var(--gris); }
+.compra a:not(.btn) { color: var(--verde); }
+.compra-nota a { text-decoration: underline; }
+.compra-grilla .compra-entrega h2 + p { display: flex; gap: 14px; margin: 14px 0 16px; color: var(--oscuro); line-height: 1.55; }
+.compra-entrega h2 + p i { margin-top: 4px; font-size: 1.2rem; color: var(--verde); }
+.compra-mapa[hidden], .compra-mapa-lienzo[hidden], .compra-mapa .btn[hidden] { display: none; }
+.compra-mapa .compra-nota { margin-bottom: 10px; }
+.compra-mapa-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.compra-mapa-botones .btn { padding: 10px 16px; font-size: 0.9rem; }
+.compra-mapa-estado { margin-top: 12px; font-weight: 700; color: var(--verde-oscuro); }
+.compra-mapa-estado:empty { display: none; }
+.compra-mapa-lienzo { height: 320px; margin-top: 12px; border-radius: 10px; border: 1px solid var(--borde); z-index: 0; }
+.compra-marca { display: grid; place-items: end center; font-size: 2.1rem; color: #b91c1c; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.compra-resumen { position: sticky; top: 90px; }
+.compra-resumen ul { border-top: 1px solid var(--borde); }
+.compra-resumen li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borde); line-height: 1.4; }
+.compra-resumen li strong { min-width: 1.4em; }
+.compra-resumen li span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.compra-resumen li span:last-child { white-space: nowrap; }
+.compra-resumen dl { margin: 10px 0 16px; border: 0; }
+.compra-resumen dl div { justify-content: space-between; padding: 5px 0; border: 0; }
+.compra-resumen dt { min-width: 0; }
+.compra-resumen dd { text-align: right; }
+.compra-resumen .total { align-items: baseline; }
+.compra-resumen .total dt { font-weight: 700; color: var(--oscuro); }
+.compra-resumen .total dd { font: 800 1.4rem 'Montserrat', sans-serif; color: var(--verde); }
+.compra-resumen .btn { margin-bottom: 12px; }
+
+/* ===== En qué anda el pedido ===== */
+.pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 4px; list-style: none; }
+.pasos li { padding-top: 10px; border-top: 5px solid var(--borde); font-size: 0.88rem; line-height: 1.3; color: var(--gris); }
+.pasos .hecho { border-color: var(--verde); color: var(--verde-oscuro); }
+.pasos .actual { border-color: var(--amarillo); font-weight: 700; color: var(--oscuro); }
+.detalle-pedido { margin: 14px 0; border-top: 1px solid var(--borde); list-style: none; }
+.detalle-pedido li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--borde); }
+.detalle-pedido li > :first-child { min-width: 1.8em; }
+.detalle-pedido li > i { margin-top: 5px; color: var(--verde); }
+.detalle-pedido li > :nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.detalle-pedido li > :nth-child(3) { margin-left: auto; text-align: right; white-space: nowrap; }
+.detalle-pedido small { display: block; font-size: 0.92rem; line-height: 1.45; color: var(--gris); }
+.detalle-pedido a { color: var(--verde); text-decoration: underline; }
+
+/* ===== Pago ===== */
+.pago h3 { margin: 22px 0 10px; font-size: 1.05rem; font-weight: 800; color: var(--oscuro); }
+.pago-total { font: 800 1.9rem 'Montserrat', sans-serif; color: var(--verde) !important; }
+.pago dl div { flex-wrap: nowrap; align-items: center; }
+.pago dl button { margin-left: auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--borde); border-radius: 6px; background: var(--blanco); color: var(--verde); font: 700 0.9rem 'Lato', sans-serif; cursor: pointer; }
+.pago-archivo { position: relative; display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 20px; border: 2px dashed #94a3b8; border-radius: 10px; font-weight: 700; color: var(--oscuro); cursor: pointer; overflow-wrap: anywhere; }
+.pago-archivo i { font-size: 1.4rem; color: var(--verde); }
+.pago-archivo input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.pago-archivo:focus-within { border-color: var(--verde); box-shadow: 0 0 0 4px rgba(5, 124, 62, 0.18); }
+
+@media (max-width: 960px) {
+    .compra-grilla { grid-template-columns: minmax(0, 1fr); }
+    .compra-resumen { position: static; }
+}
+@media (max-width: 480px) {
+    .pago dl div { gap: 10px; }
+    .pago dl dt { min-width: 84px; }
+    .pago dl button { padding: 0 10px; }
+    .compra-mapa-botones .btn { width: 100%; }
+    .opcion { flex-wrap: wrap; gap: 6px 12px; }
+    .opcion b { flex-basis: 100%; padding-left: 70px; }
+    .opcion .pronto { flex-basis: auto; margin-left: 70px; padding-left: 12px; }
+}

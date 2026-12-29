@@ -1,0 +1,56 @@
+﻿BASE DE DATOS, PRIMER ADMINISTRADOR Y ROLES
+
+Todo se hace en MySQL Workbench, con File > Open SQL Script, y se ejecuta
+con el rayo de arriba del texto.
+
+
+1. CREAR LA BASE        archivo: 1-crear-la-base.sql
+
+   Abrilo y tocá el rayo. Crea la base "bretes_cepos" con sus 13 tablas y
+   20 equipamientos de ejemplo. No hace falta cambiarle nada.
+   Para verla, tocá las flechitas de actualizar, a la izquierda, en Schemas.
+
+   Si ya tenías una "bretes_cepos" de antes y no hay nada que te importe
+   ahí: clic derecho sobre ella > Drop Schema, y después ejecutá el archivo.
+
+
+2. CREAR EL PRIMER ADMINISTRADOR        archivo: 2-primer-administrador.sql
+
+   El proyecto no trae ninguna cuenta. Todos los que se registran quedan
+   como clientes, por eso al primero hay que nombrarlo desde la base.
+
+   a) Entrá a http://localhost/bretescep/ y creá tu cuenta.
+   b) Abrí el archivo y cambiá el correo por el que usaste.
+   c) Tocá el rayo. Abajo tenés que aparecer con rol "admin".
+   d) Iniciá sesión en la página. Vas directo al panel.
+      Si ya habías entrado, cerrá sesión y volvé a entrar.
+
+
+3. LOS ROLES
+
+   Cliente         Compra en la tienda, pide presupuestos y ve sus pedidos.
+                   No entra al panel. Es el rol de todos al registrarse.
+
+   Editor          Entra al panel. Maneja equipamientos, tienda, categorías,
+                   galería, pedidos, presupuestos y consultas.
+
+   Administrador   Todo lo del editor, y además los usuarios, los datos del
+                   sitio, el correo que manda los códigos y el
+                   Historial de quién hizo qué.
+
+
+4. DAR O CAMBIAR UN ROL
+
+   Cuando ya hay un administrador, se hace desde la página:
+   Panel > Usuarios, elegí el rol al lado del nombre y tocá Guardar.
+   Si la persona no tiene cuenta, usá "Crear cuenta".
+
+   Nadie puede cambiar su propio rol: así siempre queda un administrador.
+
+   Si no podés entrar al panel, usá 3-ver-y-cambiar-roles.sql.
+
+
+CARPETA solo-para-actualizar
+
+   NO la uses si instalás de cero. Es para quien ya tenía la base de una
+   versión anterior y no la quiere borrar.

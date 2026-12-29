@@ -1,5 +1,8 @@
-# Todo el tráfico se sirve desde public/. El resto del proyecto no es accesible.
+# Desde el navegador se llega solo a sistema/public/. Lo demás (el código, la base de datos y las instrucciones) no se puede abrir.
 Options -Indexes
+# Los errores del servidor, sin decir qué programas usa
+ErrorDocument 403 "No se puede abrir esta direccion."
+ErrorDocument 404 "No existe."
 RewriteEngine On
 
 # En el hosting, siempre con conexión segura. En la compu y en la red de casa no hace falta
@@ -8,9 +11,11 @@ RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteCond %{HTTP_HOST} !^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|\[::1\])
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
 
-RewriteRule ^public/ - [L]
-RewriteRule ^admin$ %{REQUEST_URI}/ [R=302,L]
-RewriteRule ^(.*)$ public/$1 [L]
+# Las fotos, los estilos y el código del navegador se sirven directo. Todo lo demás entra por sistema/public/index.php,
+# que busca la dirección en sistema/routes/web.php
+RewriteRule ^sistema/public/(assets/|index\.php$) - [L]
+RewriteRule ^(assets/.*)$ sistema/public/$1 [L]
+RewriteRule ^ sistema/public/index.php [L]
 
 # Textos comprimidos, si el servidor lo permite
 <IfModule mod_deflate.c>
